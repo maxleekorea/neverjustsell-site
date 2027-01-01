@@ -37,6 +37,7 @@ export function validCustomerReturn(value) {
       const allowed =
         url.pathname === "/" ||
         url.pathname === "/start" ||
+        url.pathname === "/start/" ||
         url.pathname === "/knowledge" ||
         url.pathname === "/knowledge/" ||
         url.pathname === "/knowledge/saved" ||
@@ -46,10 +47,19 @@ export function validCustomerReturn(value) {
     }
 
     if (url.origin === CLASSROOM_ORIGIN) {
+      // Keep returning members on the task they chose before Cafe24 login.
+      // Only known classroom-owned routes are allowed; never trust an arbitrary URL.
       const allowed =
         url.pathname === "/classroom" ||
+        url.pathname === "/my-space" ||
+        url.pathname === "/library" ||
         url.pathname === "/courses" ||
-        url.pathname.startsWith("/courses/");
+        (/^\/courses\/[A-Za-z0-9_-]{1,160}\/?$/.test(url.pathname) && url.pathname.replace(/\/$/, "") !== "/courses/enroll") ||
+        url.pathname === "/programs" ||
+        url.pathname === "/programs/" ||
+        url.pathname === "/program-host" ||
+        url.pathname === "/program-host/review" ||
+        /^\/programs\/[A-Za-z0-9_-]{1,160}\/?$/.test(url.pathname);
       return allowed ? url.toString() : null;
     }
 
