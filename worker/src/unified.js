@@ -85,18 +85,37 @@ async function exchangeCode(code, env, admin = false) {
   return payload;
 }
 
-async function getCustomerIdentifier(accessToken) {
-  const response = await fetch(`${CAFE24_CUSTOMER_DOMAIN}/api/v2/customers/identifier`, {
-    headers: {
-      Authorization: `Basic ${accessToken}`,
-      "Content-Type": "application/json"
-    }
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(`Cafe24 customer identifier failed (${response.status}): ${JSON.stringify(payload)}`);
+async function getCustomerIdentifier(token) {
+  const accessToken = token?.access_token;
+  if (typeof accessToken !== "string" || !accessToken.trim() || /\s/.test(accessToken)) {
+    throw new Error("Cafe24 customer access token missing or malformed");
   }
-  return payload;
+  const endpoint = `${CAFE24_CUSTOMER_DOMAIN}/api/v2/customers/identifier`;
+  async function requestIdentifier(scheme) {
+    const response = await fetch(endpoint, {
+      redirect: "error",
+      headers: {
+        Authorization: `${scheme} ${accessToken}`,
+        "Content-Type": "application/json"
+      }
+    });
+    const payload = await response.json().catch(() => ({}));
+    return { response, payload };
+  }
+  // The published customer-identifier guide still documents Basic. The
+  // token-issuance guide specifies Bearer; accept the provider's issued type
+  // as a bounded retry only if the documented header is rejected as invalid.
+  // Same token, exact same provider endpoint, no new scope or identity bypass.
+  let result = await requestIdentifier("Basic");
+  const invalidToken = result.response.status === 401 &&
+    /\binvalid_token\b/i.test(String(result.payload?.error?.message || result.payload?.error || ""));
+  if (invalidToken && String(token.token_type || "").toLowerCase() === "bearer") {
+    result = await requestIdentifier("Bearer");
+  }
+  if (!result.response.ok) {
+    throw new Error(`Cafe24 customer identifier failed (${result.response.status})`);
+  }
+  return result.payload;
 }
 
 async function createCustomerSession(token, identifier, env) {
@@ -252,7 +271,7 @@ ${catalog?.ok ? `<h2>상품 분류 자동 구성 완료</h2><ul>${categoryRows}<
   }
 
   const token = await exchangeCode(code, env, false);
-  const identifier = await getCustomerIdentifier(token.access_token);
+  const identifier = await getCustomerIdentifier(token);
   const { sessionId, record } = await createCustomerSession(token, identifier, env);
   const cookies = [sessionCookie(sessionId)];
 

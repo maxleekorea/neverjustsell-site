@@ -1,9 +1,9 @@
-name: P30 scoped classroom and community navigation release
+name: P30 scoped customer identifier fix
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "dry-run only, or explicitly promote both reviewed auth versions"
+        description: "dry-run only, or promote a single reviewed classroom worker"
         type: choice
         options: [dry-run, deploy]
         default: dry-run
@@ -13,7 +13,7 @@ on:
         type: string
         required: true
       confirm:
-        description: "For deployment only, type DEPLOY_NAV_ONLY"
+        description: "For deployment only, type DEPLOY_CUSTOMER_IDENTIFIER"
         type: string
         default: ""
 permissions:
@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   scoped-auth:
-    if: github.ref == 'refs/heads/release/p30-nav-only-20270101' && github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/release/p30-customer-identifier-20270102' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -46,19 +46,20 @@ jobs:
           node tests/p30-program-login-chain-contract.mjs
           node tests/p30-review-scope-contract.mjs
           node tests/visitor-login-continuity-contract.mjs
-          node tests/p30-scoped-release-contract.mjs
+          node tests/p30-customer-identifier-contract.mjs
+          node tests/p30-customer-identifier-release-contract.mjs
       - name: Build only
         if: inputs.mode == 'dry-run'
         env:
           P30_EXPECT_SHA: ${{ inputs.expected_sha }}
-        run: node deploy/p30-auth-scoped-release.mjs dry-run "$RUNNER_TEMP/njs-wrangler/node_modules/wrangler/bin/wrangler.js"
-      - name: Explicit navigation-only promotion with exact rollback
-        if: inputs.mode == 'deploy' && inputs.confirm == 'DEPLOY_NAV_ONLY'
+        run: node deploy/p30-customer-identifier-release.mjs dry-run "$RUNNER_TEMP/njs-wrangler/node_modules/wrangler/bin/wrangler.js"
+      - name: Promote classroom identity fix with exact rollback
+        if: inputs.mode == 'deploy' && inputs.confirm == 'DEPLOY_CUSTOMER_IDENTIFIER'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           P30_EXPECT_SHA: ${{ inputs.expected_sha }}
           P30_CONFIRM: ${{ inputs.confirm }}
-        run: node deploy/p30-auth-scoped-release.mjs deploy "$RUNNER_TEMP/njs-wrangler/node_modules/wrangler/bin/wrangler.js"
+        run: node deploy/p30-customer-identifier-release.mjs deploy "$RUNNER_TEMP/njs-wrangler/node_modules/wrangler/bin/wrangler.js"
       - name: Reject missing deployment confirmation
-        if: inputs.mode == 'deploy' && inputs.confirm != 'DEPLOY_NAV_ONLY'
+        if: inputs.mode == 'deploy' && inputs.confirm != 'DEPLOY_CUSTOMER_IDENTIFIER'
         run: exit 1
