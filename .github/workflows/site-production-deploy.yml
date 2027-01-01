@@ -1,8 +1,8 @@
-name: P30 scoped learner library diagnostic exclusion (one-time)
+name: P30 scoped learner progress continuity (one-time)
 on:
   push:
-    branches: ["release/p30-library-diagnostic-exclusion-20270102"]
-    paths: ["deploy/p30-library-diagnostic-exclusion-20270102.once"]
+    branches: ["release/p30-progress-continuity-20270102"]
+    paths: ["deploy/p30-progress-continuity-20270102.once"]
 permissions:
   contents: read
 concurrency:
@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   scoped-auth:
-    if: github.ref == 'refs/heads/release/p30-library-diagnostic-exclusion-20270102' && github.event_name == 'push' && github.event.before == '30550496119de7071bfa94689a6dc1c99273503c'
+    if: github.ref == 'refs/heads/release/p30-progress-continuity-20270102' && github.event_name == 'push' && github.event.before == '13592ddd8fe8dbf291c801ba70046f2f3c4c6c02'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -23,13 +23,15 @@ jobs:
           node-version: 24
       - name: Verify exact parent, worker source and one-time scope
         run: |
-          test "$(git rev-parse HEAD^)" = 30550496119de7071bfa94689a6dc1c99273503c
+          test "$(git rev-parse HEAD^)" = 13592ddd8fe8dbf291c801ba70046f2f3c4c6c02
           test "$(git rev-parse HEAD:worker/src/unified.js)" = b85412128f871440b1e77ccde79f8c2ef7c4a6bb
-          test "$(git rev-parse HEAD:worker/src/router.js)" = 74e2340b77a9ff28cf9d7aa8ae80fc4b8ffd9b65
-          printf '%s\n' '.github/workflows/site-production-deploy.yml' 'deploy/p30-library-diagnostic-exclusion-20270102.once' 'deploy/p30-customer-identifier-release.mjs' 'tests/p30-customer-journey-contract.mjs' 'worker/src/router.js' | sort > /tmp/expected
+          test "$(git rev-parse HEAD:worker/src/router.js)" = 1efdcf6e592378a928dae5c0261e00e88318f9cb
+          test "$(git rev-parse HEAD:worker/src/course-store.js)" = 207cd7cfcfbef85d81e58c443dccc9a577cbbd75
+          test "$(git rev-parse HEAD:worker/src/production.js)" = 21be6e1d329341be520b66d1aa7e5887baa69f26
+          printf '%s\n' '.github/workflows/site-production-deploy.yml' 'deploy/p30-progress-continuity-20270102.once' 'deploy/p30-customer-identifier-release.mjs' 'tests/p30-customer-journey-contract.mjs' 'worker/src/router.js' 'worker/src/course-store.js' 'worker/src/production.js' | sort > /tmp/expected
           git diff --name-only HEAD^ HEAD | sort > /tmp/actual
           diff -u /tmp/expected /tmp/actual
-          test "$(cat deploy/p30-library-diagnostic-exclusion-20270102.once)" = 'DEPLOY_CUSTOMER_IDENTIFIER'
+          test "$(cat deploy/p30-progress-continuity-20270102.once)" = 'DEPLOY_CUSTOMER_IDENTIFIER'
       - name: Install pinned Wrangler locally on runner
         run: npm install --prefix "$RUNNER_TEMP/njs-wrangler" --no-audit --no-fund --no-save wrangler@4.177.0
       - name: Run offline customer journey and authorization contracts

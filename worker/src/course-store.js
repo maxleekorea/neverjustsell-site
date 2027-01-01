@@ -145,7 +145,7 @@ export async function getCourseProgress(env, memberId, course) {
   const lessons = Array.isArray(course?.lessons) ? course.lessons : [];
   const total = lessons.length;
   if (!env.COURSE_DB || !memberId || !course?.id || total === 0) {
-    return { total, completed: 0, percent: 0, completedIds: new Set(), continueLessonId: lessons[0]?.id || null, lastActivity: null, watchedSeconds: 0 };
+    return { total, completed: 0, percent: 0, completedIds: new Set(), positionsByLessonId: new Map(), continueLessonId: lessons[0]?.id || null, lastActivity: null, watchedSeconds: 0 };
   }
 
   const result = await env.COURSE_DB.prepare(
@@ -166,6 +166,7 @@ export async function getCourseProgress(env, memberId, course) {
     completed,
     percent: total > 0 ? Math.round((completed / total) * 100) : 0,
     completedIds,
+    positionsByLessonId: new Map(rows.map(row => [row.lesson_id, Math.max(0, Number(row.last_position_seconds) || 0)])),
     continueLessonId,
     lastActivity: rows[0]?.updated_at || null,
     watchedSeconds: rows.reduce((sum, row) => sum + Number(row.watched_seconds || 0), 0)

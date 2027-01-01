@@ -86,6 +86,7 @@ function classroomShell(title, content) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${escapeHtml(title)} | NEVER JUST SELL</title>
+<script defer src="/classroom/history-revalidate.js"></script>
 <style>
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:#0b0b0b;color:#f5f5f5;font-family:Arial,"Noto Sans KR",sans-serif}a{color:inherit}.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto;padding:34px 0 64px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:48px}.brand{font-size:14px;letter-spacing:.18em;font-weight:700;text-decoration:none}.home{font-size:13px;color:#aaa;text-decoration:none}.card{background:#151515;border:1px solid #292929;border-radius:18px;padding:28px}.eyebrow{font-size:12px;letter-spacing:.12em;color:#999;margin-bottom:10px}.title{font-size:clamp(26px,4vw,42px);margin:0 0 14px;line-height:1.2}.desc{color:#aaa;line-height:1.75;margin:0}.video{position:relative;width:100%;aspect-ratio:16/9;margin-top:26px;background:#000;border-radius:14px;overflow:hidden}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.action{display:inline-block;margin-top:24px;padding:13px 18px;border-radius:999px;background:#f5f5f5;color:#111;text-decoration:none;font-weight:700}.secondary{background:transparent;color:#ddd;border:1px solid #3b3b3b;margin-left:8px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}.course{display:block;background:#151515;border:1px solid #292929;border-radius:18px;padding:24px;text-decoration:none}.course h2{font-size:20px;margin:6px 0 10px}.course p{font-size:14px;color:#999;line-height:1.6;margin:0}.note{margin-top:18px;color:#888;font-size:13px;line-height:1.6}.lesson-list{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.lesson-link{display:inline-block;padding:10px 14px;border:1px solid #343434;border-radius:999px;color:#bbb;text-decoration:none;font-size:14px}.lesson-link.active{background:#f5f5f5;color:#111;border-color:#f5f5f5}.lesson-link.locked{opacity:.52;cursor:not-allowed}.preview-badge{color:#a8e6a8;border-color:#31513a}.lock-badge{color:#777}.preview-panel{margin-top:24px;padding-top:22px;border-top:1px solid #292929}.preview-panel h2{font-size:22px;margin:0 0 8px}.preview-panel .video{margin-top:16px}.sales-hero{padding:34px}.sales-hero .title{max-width:800px}.sales-hero .desc{max-width:760px}.sales-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;margin-top:20px;align-items:start}.sales-main{display:grid;gap:16px}.sales-section{background:#151515;border:1px solid #292929;border-radius:18px;padding:26px}.sales-section h2{font-size:22px;margin:0 0 14px}.sales-section h3{font-size:17px;margin:0 0 8px}.sales-section p{color:#aaa;line-height:1.75;white-space:pre-line}.sales-list{margin:0;padding-left:20px;color:#ddd}.sales-list li{margin:9px 0;line-height:1.55}.sales-side{position:sticky;top:20px;background:#151515;border:1px solid #292929;border-radius:18px;padding:22px}.sales-price{font-size:28px;font-weight:800;margin:6px 0 4px}.sales-side .action{width:100%;text-align:center;margin-top:16px}.sales-bottom-cta{text-align:center;padding:28px}.sales-bottom-cta .action{min-width:220px}.sales-note{font-size:12px;color:#777;line-height:1.6;margin-top:10px}.progress{height:8px;background:#252525;border-radius:999px;overflow:hidden;margin:14px 0 6px}.progress span{display:block;height:100%;background:#f5f5f5}.progress-label{font-size:12px;color:#999}.dashboard-section{margin-top:34px}.dashboard-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}.dashboard-head h2{font-size:22px;margin:0}.dashboard-head p{margin:0;color:#777;font-size:13px}.course-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.badge{display:inline-block;padding:4px 8px;border:1px solid #343434;border-radius:999px;font-size:11px;color:#aaa}.course-cta{margin-top:14px;font-size:13px;font-weight:700;color:#ddd}.curriculum{margin-top:22px;border-top:1px solid #292929}.module-title{font-size:12px;color:#888;letter-spacing:.08em;margin:18px 0 8px}.lesson-row{display:flex;align-items:center;gap:8px}.lesson-row .lesson-link{flex:1}.done{font-size:12px;color:#a8e6a8}.nav-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.complete-form{display:inline}.complete-form button{margin-top:24px;padding:13px 18px;border-radius:999px;background:#f5f5f5;color:#111;border:0;font-weight:700;cursor:pointer}@media(max-width:760px){.sales-layout{grid-template-columns:1fr}.sales-side{position:static}.sales-hero{padding:22px}.sales-section{padding:20px}}@media(max-width:560px){.wrap{width:calc(100% - 20px);padding:20px 0 44px}.top{margin-bottom:24px;align-items:flex-start}.brand{font-size:12px}.card{padding:18px;border-radius:14px}.title{font-size:clamp(25px,8vw,34px)}.grid{grid-template-columns:1fr}.course{padding:20px}.lesson-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lesson-link{text-align:center;padding:11px 8px}.video{margin-top:18px;border-radius:10px}.action{width:100%;text-align:center}.secondary{margin-left:0}.top span{gap:10px!important;flex-wrap:wrap;justify-content:flex-end}}
 </style>
@@ -567,8 +568,9 @@ function renderD1CoursePlayer(course, progress, slug, url) {
   const lessonNumber = resolved.lessonNumber;
   const selectedLesson = resolved.selectedLesson;
   const completedIds = progress?.completedIds || new Set();
+  const resumePosition = selectedLesson && !completedIds.has(selectedLesson.id) ? Math.max(0, Number(progress?.positionsByLessonId?.get(selectedLesson.id)) || 0) : 0;
   const player = selectedLesson?.vimeoId
-    ? `<div class="video"><iframe id="learning-player" data-learning-player data-course-slug="${escapeHtml(slug)}" data-lesson-id="${escapeHtml(selectedLesson.id)}" src="https://player.vimeo.com/video/${encodeURIComponent(selectedLesson.vimeoId)}?dnt=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${escapeHtml(playerCourse.title)} ${escapeHtml(selectedLesson.title)}"></iframe></div><script src="https://player.vimeo.com/api/player.js"></script><script src="/classroom/player-tracking.js"></script>`
+    ? `<div class="video"><iframe id="learning-player" data-learning-player data-course-slug="${escapeHtml(slug)}" data-lesson-id="${escapeHtml(selectedLesson.id)}" data-resume-position="${resumePosition}" src="https://player.vimeo.com/video/${encodeURIComponent(selectedLesson.vimeoId)}?dnt=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${escapeHtml(playerCourse.title)} ${escapeHtml(selectedLesson.title)}"></iframe></div><script src="https://player.vimeo.com/api/player.js"></script><script src="/classroom/player-tracking.js"></script>`
     : `<p class="note">영상 처리 중이거나 아직 연결되지 않은 차시입니다.</p>`;
 
   const grouped = new Map();
@@ -676,6 +678,12 @@ async function handleWatchPost(request, env) {
   return json({ ok: true });
 }
 
+function historyRevalidateScript() {
+  // Chrome may restore a Cache-Control: no-store document through BFCache.
+  // Personalized progress, membership and purchase state must be server-fresh.
+  return "(function(){window.addEventListener('pageshow',function(e){if(e.persisted)window.location.reload();});})();";
+}
+
 function learningPlayerTrackingScript() {
   return `(function(){
     const iframe=document.querySelector('[data-learning-player]');
@@ -683,27 +691,33 @@ function learningPlayerTrackingScript() {
     const player=new window.Vimeo.Player(iframe);
     const courseSlug=iframe.dataset.courseSlug||'';
     const lessonId=iframe.dataset.lessonId||'';
+    const resumePosition=Math.max(0,Number(iframe.dataset.resumePosition)||0);
+    let ready=false;
+    let playing=false;
     let lastSeconds=null;
+    let lastReportedPosition=null;
     let pending=0;
     let lastSentAt=Date.now();
 
-    async function flush(force){
-      if(!pending&&!force)return;
+    function flush(force){
+      // Opening a lesson and leaving without playing must not overwrite
+      // a persisted playback position with zero.
+      if(!ready||!Number.isFinite(lastSeconds))return;
       const delta=Math.max(0,Math.min(30,Math.floor(pending)));
-      pending=0;
+      const pos=Math.max(0,Math.floor(lastSeconds));
+      if(delta===0&&pos===lastReportedPosition)return;
+      if(delta===0&&lastReportedPosition===null&&pos===0)return;
+      pending=Math.max(0,pending-delta);
+      lastReportedPosition=pos;
       lastSentAt=Date.now();
-      let position=Number.isFinite(lastSeconds)?lastSeconds:0;
-      if(!force){try{position=await player.getCurrentTime();}catch(_){}}
-      const payload={course_slug:courseSlug,lesson_id:lessonId,position_seconds:position,watched_delta_seconds:delta};
-      const body=JSON.stringify(payload);
-      if(force&&navigator.sendBeacon){
-        navigator.sendBeacon('/classroom/progress/watch',new Blob([body],{type:'application/json'}));
-        return;
-      }
+      const body=JSON.stringify({course_slug:courseSlug,lesson_id:lessonId,position_seconds:pos,watched_delta_seconds:delta});
+      if(force&&navigator.sendBeacon&&navigator.sendBeacon('/classroom/progress/watch',new Blob([body],{type:'application/json'})))return;
       fetch('/classroom/progress/watch',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true,credentials:'same-origin'}).catch(function(){});
     }
 
+    player.on('play',function(){playing=true;});
     player.on('timeupdate',function(data){
+      if(!ready||!playing)return;
       const current=Number(data&&data.seconds);
       if(!Number.isFinite(current))return;
       if(lastSeconds!==null){
@@ -713,10 +727,32 @@ function learningPlayerTrackingScript() {
       lastSeconds=current;
       if(pending>=10||Date.now()-lastSentAt>=15000)flush(false);
     });
-    player.on('seeked',function(data){lastSeconds=Number(data&&data.seconds)||null;});
-    player.on('pause',function(){flush(false);});
-    player.on('ended',function(){flush(true);});
+    player.on('seeked',function(data){
+      if(!ready)return;
+      const current=Number(data&&data.seconds);
+      if(Number.isFinite(current)){lastSeconds=current;flush(false);}
+    });
+    player.on('pause',function(data){
+      playing=false;
+      if(ready&&lastSeconds!==null&&Number.isFinite(Number(data&&data.seconds)))lastSeconds=Number(data.seconds);
+      flush(false);
+    });
+    player.on('ended',function(){playing=false;flush(true);});
     window.addEventListener('pagehide',function(){flush(true);});
+
+    player.ready().then(async function(){
+      if(resumePosition>0){
+        try{
+          const duration=await player.getDuration();
+          if(Number.isFinite(duration)&&duration>1){
+            const target=Math.min(resumePosition,duration-1);
+            const actual=await player.setCurrentTime(target);
+            if(Number.isFinite(actual))lastReportedPosition=Math.floor(actual);
+          }
+        }catch(_){}
+      }
+      ready=true;
+    }).catch(function(){ready=true;});
   })();`;
 }
 
@@ -1009,6 +1045,16 @@ export default {
       } catch {
         return renderClassroomError("수강 신청");
       }
+    }
+
+    if (url.pathname === "/classroom/history-revalidate.js" && request.method === "GET") {
+      return new Response(historyRevalidateScript(), {
+        headers: {
+          "Content-Type": "application/javascript; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        }
+      });
     }
 
     if (url.pathname === "/classroom/player-tracking.js" && request.method === "GET") {

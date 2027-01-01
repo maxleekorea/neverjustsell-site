@@ -58,6 +58,9 @@ const CLASSROOM_ROUTES = new Set([
   "/system-check",
   "/classroom",
   "/classroom/progress",
+  "/classroom/progress/watch",
+  "/classroom/player-tracking.js",
+  "/classroom/history-revalidate.js",
   "/library",
   "/my-space",
   "/course-access"

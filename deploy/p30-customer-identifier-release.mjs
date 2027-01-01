@@ -5,9 +5,9 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-export const REF='refs/heads/release/p30-library-diagnostic-exclusion-20270102';
+export const REF='refs/heads/release/p30-progress-continuity-20270102';
 export const SCOPES=['worker'];
-export const EXPECTED_LIVE={worker:'11f5e4e8-8d26-42f0-a1c0-c7efffd365c0'};
+export const EXPECTED_LIVE={worker:'9f539f49-75a9-47bd-9457-0f69c489cd9b'};
 const CONFIG={worker:'9d5c79cc7a15e20683b53825b5e2457941e179455a2b41653666c3ff7b63e01d',community:'b4b2c77bf856710792268cda8ea095d2d7d3825c8f4dca3484fcef28a1558899'};
 // Exact Git-blob LF digest, with only checkout CRLF accepted as equivalent.
 export function configDigest(bytes){
@@ -89,7 +89,7 @@ function realAdapter(binary,root){
   async current(s){return currentVersion(JSON.parse(command(s,['deployments','status','--json'])))},
   async upload(s){
    const f=join(tmp,s+'-upload.ndjson');
-   command(s,['versions','upload','--strict','--keep-vars','--message','P30 learner library diagnostic exclusion'],{outFile:f});
+   command(s,['versions','upload','--strict','--keep-vars','--message','P30 learner progress continuity'],{outFile:f});
    const records=readFileSync(f,'utf8').trim().split(/\r?\n/).map(JSON.parse).filter(x=>x.type==='version-upload');
    if(records.length!==1||records[0].worker_name!==NAMES[s]||!validVersion(records[0].version_id))throw Error('unexpected upload receipt '+s);
    return records[0].version_id;
@@ -108,6 +108,13 @@ function realAdapter(binary,root){
     }
     const r=await fetch(C+'/courses/online-commerce-basics',{redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(12000)});if(r.status!==200)throw Error('free course missing');
     const h=await r.text();if(!h.includes('return_to='+encodeURIComponent(C+'/courses/online-commerce-basics'))||h.includes('action="/courses/enroll"'))throw Error('free guest form invalid');
+    for(const path of ['/classroom/history-revalidate.js','/classroom/player-tracking.js']){
+     const r=await fetch(C+path,{redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(12000)});
+     const js=await r.text();
+     if(r.status!==200||!r.headers.get('content-type')?.includes('javascript')||r.headers.get('cache-control')!=='no-store'||!(path.includes('history')?js.includes('pageshow'):js.includes('setCurrentTime')))throw Error('progress script unavailable '+path);
+    }
+    const watch=await fetch(C+'/classroom/progress/watch',{method:'POST',redirect:'manual',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(12000)});
+    if(watch.status!==401)throw Error('guest progress authorization broken');
     for(const url of checkedPublic){const x=await capture(url);if(x.digest!==publicBefore.get(url))throw Error('public body/price/CTA changed outside navigation '+url);const marker=url.startsWith(M)?'data-njs-customer-journey="enabled"':'<meta name="njs-customer-journey" content="enabled">';if(!x.html.includes(marker))throw Error('nav marker missing '+url);if(url.startsWith(M)&&(!x.html.includes('https://classroom.neverjustsell.com/library')||!x.html.includes('https://classroom.neverjustsell.com/my-space')))throw Error('member navigation missing');}
     const c=await fetch(M+'/login?return_to=%2Fwrite',{redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(12000)});const u=new URL(c.headers.get('location')||'/',M);
     if(c.status!==302||u.origin!==C||u.pathname!=='/oauth/cafe24/customer/start')throw Error('community login bridge missing');
