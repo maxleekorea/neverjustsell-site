@@ -236,6 +236,7 @@ function shell(title, body) {
     "button.secondary{background:#181818;color:#ddd}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lesson{padding:12px 0;border-top:1px solid #262626}" +
     ".error{color:#ff9696}.ok{color:#a8e6a8}.course-settings{padding:14px;background:#101010;border:1px solid #262626;border-radius:12px;margin:12px 0 18px}.lessoncard{border:1px solid #2a2a2a;border-radius:12px;margin:10px 0;background:#101010;overflow:hidden}.lessoncard summary{cursor:pointer;padding:13px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center}.lessoncard summary::-webkit-details-marker{display:none}.lessonbody{padding:0 14px 14px;border-top:1px solid #242424}.lessonmeta{font-size:11px;color:#777}.fieldgrid{display:grid;grid-template-columns:1fr 180px;gap:10px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.toolbar form{margin:0}.toolbar button{padding:8px 10px}.upload{margin-top:12px;padding:12px;border:1px solid #2b2b2b;border-radius:12px;background:#101010}.uploadbar{height:8px;background:#262626;border-radius:999px;overflow:hidden;margin-top:9px}.uploadbar span{display:block;height:100%;width:0;background:#eee;transition:width .15s}.uploadstatus{font-size:12px;color:#aaa;margin-top:7px}.upload button{margin-top:8px}.upload input{margin-top:6px}.library{margin-top:12px;padding:12px;border:1px dashed #353535;border-radius:12px}.librarylist{display:grid;gap:7px;margin-top:10px}.libraryitem{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;padding:9px;background:#0d0d0d;border:1px solid #272727;border-radius:9px}.libraryitem input{width:auto;margin:0}.librarymeta{font-size:11px;color:#777}.libraryactions{display:flex;gap:8px;margin-top:10px}.editor{margin-top:14px;border-top:1px solid #292929;padding-top:14px}.preview{display:flex;align-items:center;gap:6px;font-size:12px;color:#aaa;margin-top:10px}.preview input{width:auto}.moduleform{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}@media(max-width:800px){.grid{grid-template-columns:1fr}.row,.fieldgrid{grid-template-columns:1fr}}" +
     "body{background:#f6f7f9;color:#18181b}.wrap{width:min(1280px,calc(100% - 40px));padding:28px 0 64px}.brand{color:#71717a}.card{background:#fff;border-color:#e4e4e7;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.03)}.muted,.hint{color:#71717a}.pill{border-color:#e4e4e7;color:#52525b;background:#fafafa}label{color:#52525b}input,textarea,select{background:#fff;border-color:#d4d4d8;color:#18181b}button{background:#18181b;color:#fff;border-color:#18181b}button.secondary{background:#fff;color:#27272a;border-color:#d4d4d8}.course-settings,.lessoncard,.upload,.library,.libraryitem{background:#fff;border-color:#e4e4e7}.lessonbody{border-color:#e4e4e7}.lessonmeta{color:#71717a}.error{color:#b91c1c;overflow-wrap:anywhere}.ok{color:#166534}.top{margin-bottom:20px}.top h1{font-size:24px}.course-list{width:100%;border-collapse:collapse}.course-list th{font-size:12px;text-align:left;color:#71717a;font-weight:600;padding:12px;border-bottom:1px solid #e4e4e7}.course-list td{padding:14px 12px;border-bottom:1px solid #f0f0f2;vertical-align:middle}.course-list tr:last-child td{border-bottom:0}.course-list a{text-decoration:none;font-weight:700}.course-list .sub{font-size:12px;color:#71717a;margin-top:4px}.admin-tabs{display:flex;gap:26px;border-bottom:1px solid #e4e4e7;margin:18px 0 22px}.admin-tabs a{padding:12px 2px;text-decoration:none;color:#71717a;font-size:14px;font-weight:700;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}.admin-tabs a.active{color:#18181b;border-bottom-color:#18181b}.editor-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}.editor-head h2{font-size:22px;margin:4px 0 8px}.backlink{font-size:13px;color:#71717a;text-decoration:none}.panel{max-width:920px}.panel.narrow{max-width:760px}.list-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}.new-course{margin-bottom:18px}.new-course summary{cursor:pointer;font-weight:800;list-style:none}.new-course summary::-webkit-details-marker{display:none}.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#a1a1aa;margin-right:6px}.status-dot.live{background:#16a34a}.course-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.editor{border-top:0;padding-top:0;margin-top:0}.lessoncard{box-shadow:none}.lessoncard summary{padding:12px 14px}.course-settings{padding:18px;border-radius:10px}.grid{grid-template-columns:1fr}.content-shell{max-width:960px;margin:0 auto}.sales-summary{display:grid;grid-template-columns:1fr 220px;gap:16px}.sales-preview{border:1px solid #e4e4e7;border-radius:12px;padding:16px;background:#fff;height:max-content}.sales-preview strong{font-size:20px}.advanced-note{padding:14px;border-radius:10px;background:#fafafa;border:1px solid #e4e4e7}.readiness{display:grid;gap:8px;margin:14px 0;padding:12px;border:1px solid #e4e4e7;border-radius:10px;background:#fafafa}.ready-row{display:flex;justify-content:space-between;gap:12px;font-size:13px}.ready-ok{color:#166534;font-weight:700}.ready-wait{color:#a16207;font-weight:700}.action-link{display:inline-block;padding:9px 12px;border:1px solid #d4d4d8;border-radius:9px;text-decoration:none;font-size:13px;font-weight:700;background:#fff;color:#27272a}.student-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}.student-metric{padding:14px;border:1px solid #e4e4e7;border-radius:10px;background:#fff}.student-metric .value{font-size:22px;font-weight:800;margin-top:4px}.student-table-wrap{overflow:auto;border:1px solid #e4e4e7;border-radius:10px;background:#fff}.student-table{width:100%;border-collapse:collapse;min-width:900px}.student-table th{font-size:12px;text-align:left;color:#71717a;font-weight:700;padding:11px 12px;border-bottom:1px solid #e4e4e7;background:#fafafa}.student-table td{padding:12px;border-bottom:1px solid #f1f1f3;font-size:13px;vertical-align:middle}.student-table tr:last-child td{border-bottom:0}.status-active{color:#166534;font-weight:800}.status-revoked{color:#b91c1c;font-weight:800}.status-neutral{color:#71717a;font-weight:700}.student-search{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 14px}.progress-mini{display:flex;align-items:center;gap:8px}.progress-mini-track{width:84px;height:6px;background:#e4e4e7;border-radius:999px;overflow:hidden}.progress-mini-track span{display:block;height:100%;background:#18181b}.nowrap{white-space:nowrap}.curriculum{display:grid;gap:12px}.curriculum-group{border:1px solid #e4e4e7;border-radius:12px;background:#fafafa;overflow:hidden}.curriculum-group.dragging,.curriculum-lesson.dragging{opacity:.45}.curriculum-group.drop-target,.lesson-dropzone.drop-target{outline:2px solid #18181b;outline-offset:-2px}.curriculum-group-head{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid #e4e4e7;background:#f4f4f5}.curriculum-group-head strong{flex:1}.curriculum-count{font-size:11px;color:#71717a}.drag-handle{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;color:#71717a;cursor:grab;user-select:none;border-radius:6px}.drag-handle:active{cursor:grabbing;background:#e4e4e7}.lesson-dropzone{min-height:10px;padding:6px}.lessoncard.curriculum-lesson{margin:6px 0;background:#fff}.lessoncard.curriculum-lesson summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px}.lesson-summary-main{min-width:0}.lesson-summary-title{display:flex;gap:6px;align-items:center;min-width:0}.lesson-summary-title strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lesson-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}.mini-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 7px;font-size:10px;font-weight:700;background:#f4f4f5;color:#52525b}.mini-badge.ok{background:#ecfdf3;color:#166534}.mini-badge.warn{background:#fff7ed;color:#9a3412}.mini-badge.preview-badge{background:#eff6ff;color:#1d4ed8}.curriculum-save{font-size:12px;color:#71717a;margin-left:auto}.curriculum-save.saving{color:#a16207}.curriculum-save.saved{color:#166534}.curriculum-save.error{color:#b91c1c}.content-tools{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.content-tools .hint{margin:0}.student-detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}.student-detail-card{padding:14px;border:1px solid #e4e4e7;border-radius:10px;background:#fff}.student-detail-card strong{display:block;margin-top:4px;font-size:15px}.timeline{display:grid;gap:10px;margin:10px 0 18px}.timeline-item{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid #f0f0f2}.timeline-item:last-child{border-bottom:0}.timeline-time{font-size:12px;color:#71717a}.timeline-title{font-weight:800}.timeline-sub{font-size:12px;color:#71717a;margin-top:3px}.student-section{margin:20px 0}.student-section h3{margin-bottom:10px}button:disabled{cursor:not-allowed;opacity:.45}@media(max-width:800px){.wrap{width:min(100% - 24px,1280px)}.admin-tabs{overflow:auto;gap:18px}.course-list th:nth-child(3),.course-list td:nth-child(3){display:none}.editor-head{display:block}.sales-summary{grid-template-columns:1fr}}" +
+    ".admin-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}.admin-stat{border:1px solid #e4e4e7;border-radius:12px;background:#fff;padding:16px;min-width:0}.admin-stat strong{display:block;font-size:26px;line-height:1.2;margin:6px 0}.admin-filter{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,200px);gap:12px;align-items:end;margin-bottom:12px}.admin-filter label{margin:0 0 6px}.admin-filter[hidden],tr[hidden]{display:none}.admin-list-scroll{overflow-x:auto;max-width:100%;border-radius:8px}.course-list{min-width:770px}.course-list th,.course-list td{font-size:14px;line-height:1.55}.course-list td{overflow-wrap:anywhere}.course-list .sub,.hint,.lessonmeta,.librarymeta,.curriculum-count,.curriculum-save,.timeline-time,.timeline-sub{font-size:13px;color:#52525b}.course-list th,.student-table th{color:#52525b}.student-table td{font-size:14px}.student-table-wrap{max-width:100%}.admin-focus{outline-offset:3px}.admin-focus:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #2563eb;outline-offset:2px}.admin-diagnostic>summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer;font-weight:700;min-height:36px}.admin-diagnostic>summary::before{content:'▸';font-size:16px}.admin-diagnostic[open]>summary::before{content:'▾'}.admin-diagnostic>.card{margin:16px 0 0}.admin-diagnostic .diagnostic-note{margin:4px 0 0}.status-text{display:inline-block;padding:4px 7px;border-radius:6px;background:#f4f4f5;font-weight:700}.status-text.live{color:#166534;background:#f0fdf4}.status-text.warn{color:#9a3412;background:#fff7ed}.lesson-summary-title{align-items:flex-start}.lesson-summary-title strong{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:keep-all}.lesson-summary-title .lesson-number{flex-shrink:0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}.panel,.content-shell,.card{min-width:0}.ready-row>*{min-width:0;overflow-wrap:anywhere}.admin-tabs a[aria-current=page]{font-weight:800}.admin-tabs{flex-wrap:wrap}.admin-tabs a{padding:12px 5px}.admin-diagnostic .hint{line-height:1.6}.student-metric,.student-detail-card{min-width:0;overflow-wrap:anywhere}.student-summary,.student-detail-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.admin-scroll-help{margin:4px 0 10px}.list-toolbar{align-items:flex-start}.new-course summary{padding:4px 0}.new-course summary::before{content:'▸ ';}.new-course[open] summary::before{content:'▾ ';}@media(max-width:800px){.course-list th:nth-child(3),.course-list td:nth-child(3){display:table-cell}.course-list th,.course-list td{padding:10px 9px}.student-summary,.student-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-tabs{gap:6px 16px;overflow:visible}.sectionhead,.list-toolbar,.ready-row{flex-wrap:wrap}.libraryitem{grid-template-columns:auto minmax(0,1fr)}.libraryitem>.librarymeta:last-child{grid-column:2}.student-search,.admin-filter{grid-template-columns:1fr}.timeline-item{grid-template-columns:1fr;gap:4px}}@media(max-width:480px){.admin-overview{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.card{padding:14px}.admin-stat{padding:9px}.admin-stat>span:first-child{font-size:13px;font-weight:700}.admin-stat strong{font-size:22px}.admin-stat .hint{font-size:12px;line-height:1.4}.course-list{table-layout:fixed;min-width:800px}.course-list thead th:first-child{width:170px}.course-list thead th:nth-child(2){width:78px}.course-list thead th:nth-child(3){width:92px}.course-list thead th:nth-child(4){width:100px}.course-list thead th:nth-child(5){width:100px}.course-list th[scope=row]{word-break:keep-all;overflow-wrap:anywhere}.top>form{flex-shrink:0}.top>form button{white-space:nowrap}.student-summary,.student-detail-grid{gap:8px}.student-metric,.student-detail-card{padding:10px}.top{align-items:flex-start}.top h1{font-size:22px}.action-link,button{min-height:44px}.admin-tabs a{min-height:44px}.admin-filter input,.admin-filter select{min-height:44px}.student-search input{min-height:44px}}" +
     "</style></head><body><main class=\"wrap\">" + body + "</main></body></html>";
 }
 
@@ -247,7 +248,7 @@ function loginPage(message) {
       "<div class=\"brand\">NEVER JUST SELL</div><h1>강의 관리자</h1>" +
       "<p class=\"muted\">관리자 비밀번호로 로그인하세요.</p>" + note +
       "<form method=\"post\" action=\"/course-admin/login\">" +
-      "<label>관리자 비밀번호</label><input type=\"password\" name=\"password\" autocomplete=\"current-password\" required autofocus>" +
+      "<label for=\"admin-login-password\">관리자 비밀번호</label><input id=\"admin-login-password\" type=\"password\" name=\"password\" autocomplete=\"current-password\" required autofocus>" +
       "<button type=\"submit\" style=\"width:100%;margin-top:12px\">로그인</button></form></div>"
   );
 }
@@ -688,7 +689,7 @@ function commercePanel(course) {
 
 async function listCourseStudents(env, course, query = "") {
   const q = String(query || "").trim().toLowerCase();
-  const totalLessons = Array.isArray(course.lessons) ? course.lessons.length : 0;
+  const totalLessons = Array.isArray(course.lessons) ? course.lessons.filter((lesson) => lesson.status !== "archived").length : 0;
 
   let result;
   if (course.access_type === "paid") {
@@ -696,6 +697,7 @@ async function listCourseStudents(env, course, query = "") {
       "SELECT e.member_id,e.status AS access_status,e.grant_reason,e.access_expires_at,e.source_order_id,e.granted_at AS started_at,e.revoked_at,e.updated_at," +
       "COUNT(lp.lesson_id) AS touched_count,SUM(CASE WHEN lp.completed=1 THEN 1 ELSE 0 END) AS completed_count,MAX(lp.updated_at) AS last_activity " +
       "FROM course_entitlements e LEFT JOIN lesson_progress lp ON lp.member_id=e.member_id AND lp.course_id=e.course_id " +
+      "AND EXISTS (SELECT 1 FROM lessons l WHERE l.id=lp.lesson_id AND l.course_id=lp.course_id AND l.status!='archived') " +
       "WHERE e.course_id=? GROUP BY e.member_id,e.status,e.source_order_id,e.granted_at,e.revoked_at,e.updated_at " +
       "ORDER BY COALESCE(MAX(lp.updated_at),e.updated_at) DESC"
     ).bind(course.id).all();
@@ -704,6 +706,7 @@ async function listCourseStudents(env, course, query = "") {
       "SELECT e.member_id,e.status AS enrollment_status,e.enrolled_at AS started_at,e.updated_at," +
       "COUNT(lp.lesson_id) AS touched_count,SUM(CASE WHEN lp.completed=1 THEN 1 ELSE 0 END) AS completed_count,MAX(lp.updated_at) AS last_activity " +
       "FROM course_enrollments e LEFT JOIN lesson_progress lp ON lp.member_id=e.member_id AND lp.course_id=e.course_id " +
+      "AND EXISTS (SELECT 1 FROM lessons l WHERE l.id=lp.lesson_id AND l.course_id=lp.course_id AND l.status!='archived') " +
       "WHERE e.course_id=? GROUP BY e.member_id,e.status,e.enrolled_at,e.updated_at " +
       "ORDER BY COALESCE(MAX(lp.updated_at),e.updated_at) DESC"
     ).bind(course.id).all();
@@ -1041,8 +1044,8 @@ function studentDetailPanel(course, detail) {
         "</div></div>"
       : "") +
     refundEstimate + orderSection + history + manualControls + adminHistory +
-    "<div class=\"student-section\"><h3>차시별 학습 진도</h3><div class=\"student-table-wrap\"><table class=\"student-table\"><thead><tr>" +
-    "<th>차시</th><th>상태</th><th>마지막 위치</th><th>시청 누적</th><th>첫 학습</th><th>완료</th><th>최근 변경</th>" +
+    "<div class=\"student-section\"><h3>차시별 학습 진도</h3><div class=\"student-table-wrap admin-focus\" role=\"region\" aria-label=\"차시별 학습 진도 표\" tabindex=\"0\"><table class=\"student-table\"><caption class=\"sr-only\">차시별 학습 진도</caption><thead><tr>" +
+    "<th scope=\"col\">차시</th><th scope=\"col\">상태</th><th scope=\"col\">마지막 위치</th><th scope=\"col\">시청 누적</th><th scope=\"col\">첫 학습</th><th scope=\"col\">완료</th><th scope=\"col\">최근 변경</th>" +
     "</tr></thead><tbody>" + progressRows + "</tbody></table></div></div>" +
     "</div>";
 }
@@ -1076,7 +1079,7 @@ function studentManagementPanel(course, rows, query = "") {
     "<form class=\"student-search\" method=\"get\" action=\"/course-admin\">" +
     "<input type=\"hidden\" name=\"course\" value=\"" + escapeHtml(course.id) + "\">" +
     "<input type=\"hidden\" name=\"tab\" value=\"students\">" +
-    "<input name=\"student_q\" value=\"" + escapeHtml(query || "") + "\" placeholder=\"회원 ID 또는 주문번호 검색\">" +
+    "<label class=\"sr-only\" for=\"admin-student-query\">회원 ID 또는 주문번호 검색</label><input id=\"admin-student-query\" name=\"student_q\" value=\"" + escapeHtml(query || "") + "\" placeholder=\"회원 ID 또는 주문번호 검색\">" +
     "<button class=\"secondary\" type=\"submit\">검색</button></form>";
 
   const body = rows.length
@@ -1101,8 +1104,8 @@ function studentManagementPanel(course, rows, query = "") {
   return "<div class=\"panel\"><div class=\"sectionhead\"><div><h3>수강생 관리</h3>" +
     "<p class=\"hint\">D1 수강권/수강신청과 학습 진도를 기준으로 최대 200명까지 표시합니다.</p></div></div>" +
     summary + manualGrant + search +
-    "<div class=\"student-table-wrap\"><table class=\"student-table\"><thead><tr>" +
-    "<th>회원</th><th>주문번호</th><th>출처</th><th>수강권</th><th>취소·환불</th><th>진도</th><th>수강기간</th><th>마지막 학습</th><th>수강 시작</th>" +
+    "<p class=\"hint admin-scroll-help\">작은 화면에서는 표 안을 좌우로 스크롤할 수 있습니다.</p><div class=\"student-table-wrap admin-focus\" role=\"region\" aria-label=\"수강생 목록 표\" tabindex=\"0\"><table class=\"student-table\"><caption class=\"sr-only\">수강생별 수강권 및 학습 진도</caption><thead><tr>" +
+    "<th scope=\"col\">회원</th><th scope=\"col\">주문번호</th><th scope=\"col\">출처</th><th scope=\"col\">수강권</th><th scope=\"col\">취소·환불</th><th scope=\"col\">진도</th><th scope=\"col\">수강기간</th><th scope=\"col\">마지막 학습</th><th scope=\"col\">수강 시작</th>" +
     "</tr></thead><tbody>" + body + "</tbody></table></div>" +
     "<p class=\"hint\" style=\"margin-top:10px\">Cafe24 구매 수강권은 주문에서 관리하고, 관리자 부여 수강권은 회원 상세에서 회수·기간 변경할 수 있습니다.</p></div>";
 }
@@ -1209,7 +1212,7 @@ function courseCard(course, creators, activeTab = "basic", studentRows = [], stu
   const tab = ["basic", "content", "landing", "sales", "students", "advanced"].includes(activeTab) ? activeTab : "basic";
   const base = "/course-admin?course=" + encodeURIComponent(course.id);
   const tabLink = function (key, label) {
-    return "<a class=\"" + (tab === key ? "active" : "") + "\" href=\"" + base + "&tab=" + key + "\">" + label + "</a>";
+    return "<a class=\"" + (tab === key ? "active" : "") + "\"" + (tab === key ? " aria-current=\"page\"" : "") + " href=\"" + base + "&tab=" + key + "\">" + label + "</a>";
   };
 
   const missingVideo = lessons.some((lesson) => !lesson.vimeo_id);
@@ -1244,6 +1247,9 @@ function courseCard(course, creators, activeTab = "basic", studentRows = [], stu
   } else if (course.access_type === "paid" && !(Number(course.cafe24_product_no) > 0)) {
     nextTab = "sales";
     nextLabel = "Cafe24 상품 연결을 확인하세요";
+  } else if (!published && readiness.publishBlockers.length) {
+    nextTab = readiness.publishBlockers[0].tab;
+    nextLabel = "출시 점검 · " + readiness.publishBlockers[0].label + " 확인";
   } else if (!published) {
     nextTab = "content";
     nextLabel = "준비가 끝났으면 강의를 게시하세요";
@@ -1270,7 +1276,7 @@ function courseCard(course, creators, activeTab = "basic", studentRows = [], stu
     "<span class=\"pill\">" + access + "</span><span class=\"pill\">" + escapeHtml(course.status) + "</span>" +
     (course.access_type === "paid" ? "<span class=\"pill\">" + (price > 0 ? price.toLocaleString("ko-KR") + "원" : "가격 미정") + "</span>" : "") +
     "</div></div>" + statusForm + "</div>" +
-    "<nav class=\"admin-tabs\">" +
+    "<nav class=\"admin-tabs\" aria-label=\"강의 관리 메뉴\">" +
     tabLink("basic", "기본 정보") +
     tabLink("content", "콘텐츠") +
     tabLink("landing", "판매 페이지") +
@@ -1365,26 +1371,44 @@ function courseCard(course, creators, activeTab = "basic", studentRows = [], stu
 
 function courseListTable(courses) {
   if (!courses.length) {
-    return "<section class=\"card\"><p class=\"muted\">아직 등록된 강의가 없습니다.</p></section>";
+    return "<section class=\"card\"><p class=\"muted\">아직 등록된 강의가 없습니다. 위의 새 강의 만들기로 시작하세요.</p></section>";
   }
+  const liveCount = courses.filter((course) => course.status === "published" && Number(course.visible) === 1).length;
+  const videoGapCount = courses.filter((course) => course.status !== "archived" &&
+    !(course.lessons || []).some((lesson) => lesson.status !== "archived" && lesson.vimeo_id)).length;
+  const overview = "<section class=\"admin-overview\" aria-label=\"등록 강의 현황\">" +
+    "<div class=\"admin-stat\"><span>등록 강의</span><strong>" + courses.length + "</strong><span class=\"hint\">결제 테스트 강의 제외</span></div>" +
+    "<div class=\"admin-stat\"><span>콘텐츠 게시 중</span><strong>" + liveCount + "</strong><span class=\"hint\">판매 가능 여부와 별개</span></div>" +
+    "<div class=\"admin-stat\"><span>등록 영상 없음</span><strong>" + videoGapCount + "</strong><span class=\"hint\">보관 강의 제외, 연결 영상 0개</span></div></section>";
   const rows = courses.map(function (course) {
     const price = Number(course.price_krw || 0);
     const productNo = Number(course.cafe24_product_no || 0);
-    const lessons = Array.isArray(course.lessons) ? course.lessons.length : 0;
+    const lessons = (Array.isArray(course.lessons) ? course.lessons : []).filter((lesson) => lesson.status !== "archived");
+    const linked = lessons.filter((lesson) => Boolean(lesson.vimeo_id)).length;
     const live = course.status === "published" && Number(course.visible) === 1;
-    return "<tr>" +
-      "<td><a href=\"/course-admin?course=" + encodeURIComponent(course.id) + "&tab=basic\">" + escapeHtml(course.title) + "</a>" +
-      "<div class=\"sub\">" + escapeHtml(course.slug) + "</div></td>" +
-      "<td>" + (course.access_type === "paid" ? (price > 0 ? price.toLocaleString("ko-KR") + "원" : "가격 미정") : "무료") + "</td>" +
-      "<td>" + lessons + "개</td>" +
-      "<td><span class=\"status-dot" + (live ? " live" : "") + "\"></span>" + (live ? "게시 중" : "초안") + "</td>" +
-      "<td>" + (productNo ? "상품 #" + productNo : "미연결") +
-      "<div class=\"sub\">" + escapeHtml(salesStateLabel(normalizedSalesState(course))) + " · " + escapeHtml(course.cafe24_sync_status || "not_linked") + "</div></td>" +
-      "<td><a href=\"/course-admin?course=" + encodeURIComponent(course.id) + "&tab=basic\">관리 →</a></td></tr>";
+    const status = live ? "live" : course.status === "archived" ? "archived" : "not-live";
+    const statusLabel = live ? "게시 중" : course.status === "archived" ? "보관" : course.status === "ready" ? "게시 대기" : course.status === "published" ? "게시 비활성" : "초안";
+    const visible = Number(course.catalog_visible) === 1;
+    const paid = course.access_type === "paid";
+    const base = "/course-admin?course=" + encodeURIComponent(course.id);
+    return "<tr data-admin-course-row data-pub=\"" + status + "\" data-type=\"" + (paid ? "paid" : "free") + "\">" +
+      "<th scope=\"row\"><a href=\"" + base + "&tab=basic\">" + escapeHtml(course.title) + "</a>" +
+      "<div class=\"sub\">" + escapeHtml(course.slug) + "</div></th>" +
+      "<td>" + (paid ? (price > 0 ? price.toLocaleString("ko-KR") + "원" : "가격 미정") : "무료") + "</td>" +
+      "<td><a href=\"" + base + "&tab=content\">" + linked + " / " + lessons.length + " 연결</a></td>" +
+      "<td><span class=\"status-text" + (live ? " live" : "") + "\">" + statusLabel + "</span></td>" +
+      "<td><span class=\"status-text\">" + (visible ? "목록 공개" : "목록 숨김") + "</span></td>" +
+      "<td>" + (paid ? "<span class=\"status-text\">" + escapeHtml(salesStateLabel(normalizedSalesState(course))) + "</span><div class=\"sub\">" + (productNo ? "상품 #" + productNo : "상품 미연결") + "</div>" : "무료 강의") + "</td>" +
+      "<td><a href=\"" + base + "&tab=students\" aria-label=\"" + escapeHtml(course.title) + " 수강생 관리\">수강생</a><div class=\"sub\"><a href=\"" + base + "&tab=basic\">편집 →</a></div></td></tr>";
   }).join("");
-  return "<section class=\"card\"><table class=\"course-list\"><thead><tr>" +
-    "<th>강의</th><th>가격</th><th>콘텐츠</th><th>공개 상태</th><th>Cafe24</th><th></th>" +
-    "</tr></thead><tbody>" + rows + "</tbody></table></section>";
+  return overview + "<section class=\"card\" data-admin-course-list>" +
+    "<div class=\"admin-filter\" hidden data-admin-filter><div><label for=\"admin-course-query\">강의 검색</label><input id=\"admin-course-query\" type=\"search\" placeholder=\"강의명·슬러그 검색\"></div>" +
+    "<div><label for=\"admin-course-status\">보기</label><select id=\"admin-course-status\"><option value=\"all\">전체</option><option value=\"live\">게시 중</option><option value=\"not-live\">게시 전·비활성</option><option value=\"archived\">보관</option><option value=\"free\">무료</option><option value=\"paid\">유료</option></select></div></div>" +
+    "<p class=\"hint\" data-admin-count role=\"status\" aria-live=\"polite\">" + courses.length + "개 강의</p>" +
+    "<p class=\"hint admin-scroll-help\" id=\"admin-course-table-help\">작은 화면에서는 표 안을 좌우로 스크롤할 수 있습니다.</p>" +
+    "<div class=\"admin-list-scroll admin-focus\" role=\"region\" aria-label=\"등록 강의 목록\" aria-describedby=\"admin-course-table-help\" tabindex=\"0\"><table class=\"course-list\"><caption class=\"sr-only\">강의별 콘텐츠 게시, 목록 공개 및 판매 상태</caption><thead><tr>" +
+    "<th scope=\"col\">강의</th><th scope=\"col\">가격</th><th scope=\"col\">영상 연결</th><th scope=\"col\">콘텐츠 게시</th><th scope=\"col\">강의 찾기</th><th scope=\"col\">판매</th><th scope=\"col\">관리</th>" +
+    "</tr></thead><tbody>" + rows + "<tr data-admin-no-results hidden><td colspan=\"7\">조건에 맞는 강의가 없습니다.</td></tr></tbody></table></div></section>";
 }
 
 async function inspectPaymentE2EOrder(orderId, env) {
@@ -1581,10 +1605,15 @@ async function dashboardPage(env, message, errorMessage, selectedCourseId, selec
 
   const content = selectedCourse
     ? courseCard(selectedCourse, creators, selectedTab || "basic", studentRows, studentQuery || "", studentDetail, studentMemberId || "")
-    : (e2eInspectError ? "<p class=\"error\">" + escapeHtml(e2eInspectError) + "</p>" : "") + paymentE2EPanel(e2eCourse, e2eInspection, e2eOrderId) + newCourse +
+    : newCourse +
       "<div class=\"list-toolbar\"><div><h2 style=\"margin:0\">등록 강의</h2>" +
-      "<p class=\"hint\">강의를 선택하면 기본 정보·콘텐츠·판매 설정을 분리해서 편집합니다.</p></div></div>" +
-      courseListTable(normalCourses);
+      "<p class=\"hint\">콘텐츠 게시, 목록 공개, 신규 판매는 서로 다른 상태입니다. 강의를 선택해 편집하거나 수강생을 확인하세요.</p></div></div>" +
+      courseListTable(normalCourses) +
+      "<details class=\"card admin-diagnostic\"" + ((Number(e2eCourse?.sales_enabled) === 1 || e2eOrderId || e2eInspectError) ? " open" : "") +
+      "><summary>시스템 점검 · 결제 E2E 테스트" + (Number(e2eCourse?.sales_enabled) === 1 ? " <span class=\"status-text warn\">테스트 판매 중</span>" : "") + "</summary>" +
+      "<p class=\"hint diagnostic-note\">실제 강의 운영과 분리된 테스트 기능입니다.</p>" +
+      (e2eInspectError ? "<p class=\"error\" role=\"alert\">" + escapeHtml(e2eInspectError) + "</p>" : "") +
+      paymentE2EPanel(e2eCourse, e2eInspection, e2eOrderId) + "</details>";
 
   return shell(
     "강의 관리자",
@@ -2390,6 +2419,12 @@ function adminClientScript() {
     "\"use strict\";",
     "const TUS_VERSION='1.0.0';",
     "const CHUNK_SIZE=8*1024*1024;",
+    "const courseList=document.querySelector('[data-admin-course-list]');",
+    "if(courseList){",
+    "  const filter=courseList.querySelector('[data-admin-filter]');const query=courseList.querySelector('#admin-course-query');const choice=courseList.querySelector('#admin-course-status');const rows=Array.from(courseList.querySelectorAll('[data-admin-course-row]'));const count=courseList.querySelector('[data-admin-count]');const empty=courseList.querySelector('[data-admin-no-results]');",
+    "  function applyFilter(){let visible=0;const q=query.value.trim().toLocaleLowerCase('ko-KR');for(const row of rows){const text=row.querySelector('th').textContent.toLocaleLowerCase('ko-KR');const matches=(!q||text.includes(q))&&(choice.value==='all'||row.dataset.pub===choice.value||row.dataset.type===choice.value);row.hidden=!matches;if(matches)visible++;}count.textContent=visible+' / '+rows.length+'개 강의';empty.hidden=visible!==0;}",
+    "  query.addEventListener('input',applyFilter);choice.addEventListener('change',applyFilter);filter.hidden=false;applyFilter();",
+    "}",
     "async function api(path,options){",
     "  const response=await fetch(path,Object.assign({},options||{}, {headers:Object.assign({'Content-Type':'application/json'},(options&&options.headers)||{})}));",
     "  const body=await response.json().catch(function(){return {};});",
