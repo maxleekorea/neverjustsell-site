@@ -7,7 +7,14 @@ import {pathToFileURL} from 'node:url';
 
 export const REF='refs/heads/release/p30-auth-continuity-20270101';
 export const SCOPES=['worker','community'];
-const CONFIG={worker:'59ee83ed51d0209884c2bdb21e7c7e465eac62542278eba260647691c0be24bc',community:'56036202584ddab6a5de9bb3dc30bd725f9ad8efe9de5e5999215c94604c5dd6'};
+const CONFIG={worker:'25e31c57bafd29b3a9efca34ec9c0436f9aaf2bb08b7a5a50b1e135c6857ebda',community:'121cbe48e571f47e19cb5c720dc2a82ddacdbf5054fde290ee7b72c5955f0e56'};
+// Exact Git-blob LF digest, with only checkout CRLF accepted as equivalent.
+export function configDigest(bytes){
+ return createHash('sha256').update(Buffer.from(Buffer.from(bytes).toString('latin1').replace(/\r\n/g,'\n'),'latin1')).digest('hex');
+}
+export function configMatches(scope, bytes){
+ return Object.hasOwn(CONFIG,scope)&&configDigest(bytes)===CONFIG[scope];
+}
 const NAMES={worker:'neverjustsell-course-access',community:'neverjustsell-community'};
 export const validVersion=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
 export function currentVersion(x){
@@ -53,7 +60,7 @@ function realAdapter(binary,root){
  const tmp=mkdtempSync(join(tmpdir(),'p30-auth-release-'));
  function command(scope,args,{outFile=null}={}){
   const cwd=join(root,scope),config=join(cwd,'wrangler.production.jsonc');
-  if(createHash('sha256').update(readFileSync(config)).digest('hex')!==CONFIG[scope])throw Error('configuration differs from reviewed baseline '+scope);
+  if(!configMatches(scope,readFileSync(config)))throw Error('configuration differs from reviewed baseline '+scope);
   const env={...process.env,WRANGLER_SEND_METRICS:'false'};
   delete env.WRANGLER_OUTPUT_FILE_PATH;
   if(outFile)env.WRANGLER_OUTPUT_FILE_PATH=outFile;
