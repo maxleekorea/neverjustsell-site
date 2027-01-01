@@ -1,4 +1,4 @@
-name: P30 scoped classroom and community continuity release
+name: P30 scoped classroom and community navigation release
 on:
   workflow_dispatch:
     inputs:
@@ -13,7 +13,7 @@ on:
         type: string
         required: true
       confirm:
-        description: "For deployment only, type DEPLOY_AUTH_ONLY"
+        description: "For deployment only, type DEPLOY_NAV_ONLY"
         type: string
         default: ""
 permissions:
@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   scoped-auth:
-    if: github.ref == 'refs/heads/release/p30-auth-continuity-20270101' && github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/release/p30-nav-only-20270101' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -41,6 +41,7 @@ jobs:
         run: npm install --prefix "$RUNNER_TEMP/njs-wrangler" --no-audit --no-fund --no-save wrangler@4.177.0
       - name: Run offline customer journey and authorization contracts
         run: |
+          node tests/p30-customer-journey-ui-contract.mjs
           node tests/p30-customer-journey-contract.mjs
           node tests/p30-program-login-chain-contract.mjs
           node tests/p30-review-scope-contract.mjs
@@ -51,13 +52,13 @@ jobs:
         env:
           P30_EXPECT_SHA: ${{ inputs.expected_sha }}
         run: node deploy/p30-auth-scoped-release.mjs dry-run "$RUNNER_TEMP/njs-wrangler/node_modules/wrangler/bin/wrangler.js"
-      - name: Explicit auth-only promotion with exact rollback
-        if: inputs.mode == 'deploy' && inputs.confirm == 'DEPLOY_AUTH_ONLY'
+      - name: Explicit navigation-only promotion with exact rollback
+        if: inputs.mode == 'deploy' && inputs.confirm == 'DEPLOY_NAV_ONLY'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           P30_EXPECT_SHA: ${{ inputs.expected_sha }}
           P30_CONFIRM: ${{ inputs.confirm }}
         run: node deploy/p30-auth-scoped-release.mjs deploy "$RUNNER_TEMP/njs-wrangler/node_modules/wrangler/bin/wrangler.js"
       - name: Reject missing deployment confirmation
-        if: inputs.mode == 'deploy' && inputs.confirm != 'DEPLOY_AUTH_ONLY'
+        if: inputs.mode == 'deploy' && inputs.confirm != 'DEPLOY_NAV_ONLY'
         run: exit 1

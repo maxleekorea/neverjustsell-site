@@ -5,9 +5,10 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-export const REF='refs/heads/release/p30-auth-continuity-20270101';
+export const REF='refs/heads/release/p30-nav-only-20270101';
 export const SCOPES=['worker','community'];
-const CONFIG={worker:'25e31c57bafd29b3a9efca34ec9c0436f9aaf2bb08b7a5a50b1e135c6857ebda',community:'121cbe48e571f47e19cb5c720dc2a82ddacdbf5054fde290ee7b72c5955f0e56'};
+export const EXPECTED_LIVE={worker:'6cc710f6-1ccd-4fd8-9a79-61cb1f0143e7',community:'00b73638-c3e3-49ed-9f74-7c6d84a283b5'};
+const CONFIG={worker:'9d5c79cc7a15e20683b53825b5e2457941e179455a2b41653666c3ff7b63e01d',community:'b4b2c77bf856710792268cda8ea095d2d7d3825c8f4dca3484fcef28a1558899'};
 // Exact Git-blob LF digest, with only checkout CRLF accepted as equivalent.
 export function configDigest(bytes){
  return createHash('sha256').update(Buffer.from(Buffer.from(bytes).toString('latin1').replace(/\r\n/g,'\n'),'latin1')).digest('hex');
@@ -24,12 +25,14 @@ export function currentVersion(x){
  if(!Array.isArray(live)||live.length!==1||Number(live[0].percentage)!==100||!validVersion(live[0].version_id))throw Error('current deployment is not one verified 100% version');
  return live[0].version_id;
 }
-export async function runScoped(adapter, mode='dry-run'){
+export async function runScoped(adapter, mode='dry-run',expectedActive=null){
  if(!['dry-run','deploy'].includes(mode))throw Error('invalid mode');
  for(const scope of SCOPES)await adapter.dry(scope);
  if(mode==='dry-run')return {status:'DRY_RUN_PASS',deployed:false};
  const old={},fresh={},attempted=[];
  for(const s of SCOPES)old[s]=await adapter.current(s);
+ if(expectedActive&&SCOPES.some(s=>old[s]!==expectedActive[s]))throw Error('active deployment differs from approved live baseline');
+ if(adapter.preflight)await adapter.preflight();
  for(const s of SCOPES){fresh[s]=await adapter.upload(s);if(!validVersion(fresh[s])||fresh[s]===old[s])throw Error('invalid new version '+s);}
  if(adapter.checkpoint)await adapter.checkpoint({old,fresh});
  try{
@@ -56,8 +59,19 @@ export async function runScoped(adapter, mode='dry-run'){
   const e=new Error('Promotion failed; rollback outcomes recorded');e.receipt={old,fresh,rollback};throw e;
  }
 }
+export function publicBodyDigest(html,community=false){
+ const m=String(html).match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
+ if(!m)throw Error('missing public body');
+ let body=m[1].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+ if(community)body=body.replace(/(<header class="(?:site-header|shell top)"[^>]*>[\s\S]*?<nav\b[^>]*>)[\s\S]*?(<\/nav>)/i,'$1$2').replace(/<nav data-njs-customer-journey="enabled"/i,'<nav');
+ return createHash('sha256').update(body).digest('hex');
+}
 function realAdapter(binary,root){
- const tmp=mkdtempSync(join(tmpdir(),'p30-auth-release-'));
+ const tmp=mkdtempSync(join(tmpdir(),'p30-nav-release-'));
+ const publicBefore=new Map();
+ const C='https://classroom.neverjustsell.com',M='https://community.neverjustsell.com';
+ const checkedPublic=[C+'/courses',C+'/courses/online-commerce-basics',C+'/courses/naver-search-algorithm',C+'/courses/naver-keyword-strategy',M+'/'];
+ async function capture(url){const r=await fetch(url,{redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(12000)});if(r.status!==200)throw Error('public read unavailable '+url);const html=await r.text();return {html,digest:publicBodyDigest(html,url.startsWith(M))};}
  function command(scope,args,{outFile=null}={}){
   const cwd=join(root,scope),config=join(cwd,'wrangler.production.jsonc');
   if(!configMatches(scope,readFileSync(config)))throw Error('configuration differs from reviewed baseline '+scope);
@@ -69,12 +83,13 @@ function realAdapter(binary,root){
   return r.stdout;
  }
  return {
+  async preflight(){for(const url of checkedPublic){const x=await capture(url);if(x.html.includes('<meta name="njs-customer-journey"')||x.html.includes('data-njs-customer-journey="enabled"'))throw Error('nav already active before deployment '+url);publicBefore.set(url,x.digest);}},
   async checkpoint(receipt){console.log(JSON.stringify({status:'PRE_PROMOTION_CHECKPOINT',...receipt}));},
   async dry(s){command(s,['versions','upload','--dry-run','--strict','--keep-vars','--outdir',join(tmp,s+'-dry')]);console.log(s+' dry-run PASS')},
   async current(s){return currentVersion(JSON.parse(command(s,['deployments','status','--json'])))},
   async upload(s){
    const f=join(tmp,s+'-upload.ndjson');
-   command(s,['versions','upload','--strict','--keep-vars','--message','P30 auth continuity reviewed release'],{outFile:f});
+   command(s,['versions','upload','--strict','--keep-vars','--message','P30 navigation-only reviewed release'],{outFile:f});
    const records=readFileSync(f,'utf8').trim().split(/\r?\n/).map(JSON.parse).filter(x=>x.type==='version-upload');
    if(records.length!==1||records[0].worker_name!==NAMES[s]||!validVersion(records[0].version_id))throw Error('unexpected upload receipt '+s);
    return records[0].version_id;
@@ -93,6 +108,7 @@ function realAdapter(binary,root){
     }
     const r=await fetch(C+'/courses/online-commerce-basics',{redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(12000)});if(r.status!==200)throw Error('free course missing');
     const h=await r.text();if(!h.includes('return_to='+encodeURIComponent(C+'/courses/online-commerce-basics'))||h.includes('action="/courses/enroll"'))throw Error('free guest form invalid');
+    for(const url of checkedPublic){const x=await capture(url);if(x.digest!==publicBefore.get(url))throw Error('public body/price/CTA changed outside navigation '+url);const marker=url.startsWith(M)?'data-njs-customer-journey="enabled"':'<meta name="njs-customer-journey" content="enabled">';if(!x.html.includes(marker))throw Error('nav marker missing '+url);if(url.startsWith(M)&&(!x.html.includes('https://classroom.neverjustsell.com/library')||!x.html.includes('https://classroom.neverjustsell.com/my-space')))throw Error('member navigation missing');}
     const c=await fetch(M+'/login?return_to=%2Fwrite',{redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(12000)});const u=new URL(c.headers.get('location')||'/',M);
     if(c.status!==302||u.origin!==C||u.pathname!=='/oauth/cafe24/customer/start')throw Error('community login bridge missing');
     const back=new URL(u.searchParams.get('return_to'));if(back.origin!==M||back.pathname!=='/auth/callback'||back.searchParams.get('return_to')!=='/write')throw Error('community return lost');
@@ -104,6 +120,6 @@ function realAdapter(binary,root){
 if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
  const mode=process.argv[2]||'dry-run',binary=resolve(process.argv[3]||'');
  if(process.env.GITHUB_EVENT_NAME!=='workflow_dispatch'||process.env.GITHUB_REF!==REF||process.env.P30_EXPECT_SHA!==process.env.GITHUB_SHA||!(/^[a-f0-9]{40}$/i.test(process.env.GITHUB_SHA||'')))throw Error('dispatch/ref/SHA guard failed');
- if(mode==='deploy'&&process.env.P30_CONFIRM!=='DEPLOY_AUTH_ONLY')throw Error('typed deployment confirmation required');
- try{const receipt=await runScoped(realAdapter(binary,process.cwd()),mode);console.log(JSON.stringify(receipt));}catch(e){if(e.receipt)console.error(JSON.stringify(e.receipt));throw e;}
+ if(mode==='deploy'&&process.env.P30_CONFIRM!=='DEPLOY_NAV_ONLY')throw Error('typed deployment confirmation required');
+ try{const receipt=await runScoped(realAdapter(binary,process.cwd()),mode,EXPECTED_LIVE);console.log(JSON.stringify(receipt));}catch(e){if(e.receipt)console.error(JSON.stringify(e.receipt));throw e;}
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {runScoped,currentVersion,validVersion,configMatches} from '../deploy/p30-auth-scoped-release.mjs';
+import {runScoped,currentVersion,validVersion,configMatches,configDigest,publicBodyDigest,EXPECTED_LIVE} from '../deploy/p30-auth-scoped-release.mjs';
 const V=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const old={worker:V(1),community:V(2)},fresh={worker:V(3),community:V(4)};
 let checks=0;const ok=(v)=>{assert.ok(v);checks++};
@@ -36,4 +36,20 @@ for(const o of [{failPromote:true},{smokeFail:true}]){f=fixture(o);await assert.
 f=fixture({concurrent:true});await assert.rejects(runScoped(f.a,'deploy'),e=>{ok(e.receipt.rollback.worker==='restored-prior');return true});checks++;ok(f.active.community===V(5)&&!f.log.includes('rollback:community'));
 f=fixture({externalAfter:true});await assert.rejects(runScoped(f.a,'deploy'),e=>{ok(e.receipt.rollback.worker==='external-version-no-overwrite');return true});checks++;ok(f.active.worker===V(5)&&f.active.community===old.community);ok(!f.log.includes('rollback:worker'));
 f=fixture({smokeFail:true,rollbackFail:true});await assert.rejects(runScoped(f.a,'deploy'),e=>{ok(e.receipt.rollback.community==='rollback-failed-manual-review');ok(e.receipt.rollback.worker==='restored-prior');return true});checks++;ok(f.active.worker===old.worker);
+// Nav-only promotion must start from the reviewed live versions before any upload.
+f=fixture();await assert.rejects(runScoped(f.a,'deploy',EXPECTED_LIVE),/active deployment differs/);checks++;ok(!f.log.some(x=>x.startsWith('upload:')));ok(f.active.worker===old.worker&&f.active.community===old.community);
+f=fixture();ok((await runScoped(f.a,'deploy',old)).status==='PROMOTED_VERIFIED');ok(f.active.worker===fresh.worker&&f.active.community===fresh.community);
+const priorConfig={worker:'25e31c57bafd29b3a9efca34ec9c0436f9aaf2bb08b7a5a50b1e135c6857ebda',community:'121cbe48e571f47e19cb5c720dc2a82ddacdbf5054fde290ee7b72c5955f0e56'};
+for(const scope of ['worker','community']){
+ const text=readFileSync(new URL('../'+scope+'/wrangler.production.jsonc',import.meta.url),'utf8').replace(/\r\n/g,'\n');
+ ok(JSON.parse(text).vars.NJS_CUSTOMER_NAV_UI==='enabled');
+ const former=text.replace(',\n    "NJS_CUSTOMER_NAV_UI": "enabled"','');
+ ok(configDigest(Buffer.from(former))===priorConfig[scope]);
+}
+const classroom='<html><head></head><body><main><form action="/courses/enroll"></form>판매 준비 중</main></body></html>';
+ok(publicBodyDigest(classroom)===publicBodyDigest(classroom.replace('</head>','<meta name="njs-customer-journey" content="enabled"></head>')));
+ok(publicBodyDigest(classroom)!==publicBodyDigest(classroom.replace('판매 준비 중','구매 가능')));
+const community='<html><head></head><body><header class="site-header"><nav><a href="/login">Login</a></nav></header><main>public</main></body></html>';
+const changed=community.replace('<nav><a href="/login">Login</a>','<nav data-njs-customer-journey="enabled"><a href="/library">Library</a><a href="/login">Login</a>');
+ok(publicBodyDigest(community,true)===publicBodyDigest(changed,true));ok(publicBodyDigest(community,true)!==publicBodyDigest(changed.replace('public','changed'),true));
 console.log(JSON.stringify({status:'PASS',checks,realNetworkCalls:0,realDeployment:false,realRollback:false}));
