@@ -39,7 +39,7 @@ async function check(path, expected){
 
 try{
   let body=await check("/v33",["v33-korean-editorial-01",'data-home-design="journey-v2"','id="main-content"',"지금 겪고 있는 문제부터 살펴보세요.","광고 성과는 좋은데 이익이 남지 않는다면","지금 읽을 사례 보기","무료 강의 살펴보기","브리핑 테스트","온라인 유통의 기본","비슷한 경험을 읽고","그냥 팔지 말라"]);
-  if(!body.includes('href="/knowledge/case-roas-high-profit-low"') || !body.includes("community.neverjustsell.com/p/29/customer-experience-vs-price-competition")) throw new Error("Published problem and community links must remain direct");
+  if(!body.includes('href="/knowledge/case-roas-high-profit-low"') || !body.includes("community.neverjustsell.com/p/28/customer-experience-vs-price-competition") || !body.includes("community.neverjustsell.com/p/26/product-information-in-ai-search-era") || body.includes("community.neverjustsell.com/p/29/customer-experience-vs-price-competition") || body.includes("community.neverjustsell.com/p/27/product-information-in-ai-search-era")) throw new Error("Published problem and discussion-bearing community links must remain direct");
   for(const href of ['/v33/knowledge','/v33/content','/v33/book','/v33/about','/v33/lecture','/v33/store','/v33/support']) {
     if(!body.includes('href="'+href+'"')) throw new Error("Missing mapped preview nav/utility: "+href);
   }
