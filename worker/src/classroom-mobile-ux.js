@@ -1,3 +1,4 @@
+import { courseCatalogDiscoveryScript, courseCatalogDiscoveryStyles } from "./course-catalog-discovery.js";
 /** The nav-only marker is opt-in and never alters non-GET or non-classroom routes. */
 export function customerNavEnabled(request,env){
   if(request.method!=='GET')return false;
@@ -66,7 +67,7 @@ export function classroomMobileUxScript() {
       }
       if(video&&nav&&video.parentNode===card&&nav.parentNode===card){video.insertAdjacentElement('afterend',nav);}
     });
-  })();`;
+  })();${courseCatalogDiscoveryScript()}`;
 }
 
 export function classroomMobileUxMarkup(journeyUi=false) {
@@ -92,6 +93,7 @@ export function classroomMobileUxMarkup(journeyUi=false) {
   .njs-journey-member-note{margin:-26px 0 18px;color:#bbb;font-size:14px;line-height:1.6}
   @media(max-width:900px){.top[data-njs-customer-journey]>span{display:none!important}.top[data-njs-customer-journey] .mobile-service-nav{display:block;position:relative;margin-left:auto}.njs-journey-member-note{margin:0 0 14px}.top[data-njs-customer-journey] .mobile-service-panel{max-height:70vh;overflow:auto;top:50px}}
   `:""}
+  ${courseCatalogDiscoveryStyles()}
   </style>${journeyUi?'<meta name="njs-customer-journey" content="enabled">':""}<script src="/classroom/mobile-learning.js" defer></script>`;
 }
 
