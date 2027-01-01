@@ -9,6 +9,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/release/p30-public-site-20270101-1948'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -34,8 +35,8 @@ jobs:
           WRANGLER_SEND_METRICS: "false"
         run: |
           set -euo pipefail
-          npx --no-install wrangler deployments list --config wrangler.production.jsonc --json > "$RUNNER_TEMP/njs-site-before.json"
-          VERSION=$(node -e 'const a=require(process.argv[1]);const d=a.at(-1);const v=d?.versions; if(!Array.isArray(v)||v.length!==1||Number(v[0].percentage)!==100||!/^[0-9a-f-]{36}$/i.test(v[0].version_id))process.exit(1);process.stdout.write(v[0].version_id)' "$RUNNER_TEMP/njs-site-before.json")
+          npx --no-install wrangler deployments status --config wrangler.production.jsonc --json > "$RUNNER_TEMP/njs-site-before.json"
+          VERSION=$(node -e 'const d=require(process.argv[1]);const v=d?.versions; if(!Array.isArray(v)||v.length!==1||Number(v[0].percentage)!==100||!/^[0-9a-f-]{36}$/i.test(v[0].version_id))process.exit(1);process.stdout.write(v[0].version_id)' "$RUNNER_TEMP/njs-site-before.json")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Deploy only public site Worker
         id: deployed
@@ -87,7 +88,7 @@ jobs:
           test -n "$PREVIOUS_VERSION"
           test -n "$DEPLOYED_VERSION"
           test "$PREVIOUS_VERSION" != "$DEPLOYED_VERSION"
-          npx --no-install wrangler deployments list --config wrangler.production.jsonc --json > "$RUNNER_TEMP/njs-site-current.json"
-          CURRENT=$(node -e 'const a=require(process.argv[1]);const v=a.at(-1)?.versions;if(!Array.isArray(v)||v.length!==1||Number(v[0].percentage)!==100||!/^[0-9a-f-]{36}$/i.test(v[0].version_id))process.exit(1);process.stdout.write(v[0].version_id)' "$RUNNER_TEMP/njs-site-current.json")
+          npx --no-install wrangler deployments status --config wrangler.production.jsonc --json > "$RUNNER_TEMP/njs-site-current.json"
+          CURRENT=$(node -e 'const d=require(process.argv[1]);const v=d?.versions;if(!Array.isArray(v)||v.length!==1||Number(v[0].percentage)!==100||!/^[0-9a-f-]{36}$/i.test(v[0].version_id))process.exit(1);process.stdout.write(v[0].version_id)' "$RUNNER_TEMP/njs-site-current.json")
           if [ "$CURRENT" != "$DEPLOYED_VERSION" ]; then echo "Current site version differs; do not overwrite a different deployment"; exit 1; fi
           npx --no-install wrangler rollback "$PREVIOUS_VERSION" --config wrangler.production.jsonc --yes --message "Site-only customer navigation smoke failed"
