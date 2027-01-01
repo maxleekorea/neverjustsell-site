@@ -5,9 +5,9 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-export const REF='refs/heads/release/p30-customer-identifier-manual-once-20270102';
+export const REF='refs/heads/release/p30-library-diagnostic-exclusion-20270102';
 export const SCOPES=['worker'];
-export const EXPECTED_LIVE={worker:'c9cc74a0-1930-4086-a653-f80d17a8a0a9'};
+export const EXPECTED_LIVE={worker:'11f5e4e8-8d26-42f0-a1c0-c7efffd365c0'};
 const CONFIG={worker:'9d5c79cc7a15e20683b53825b5e2457941e179455a2b41653666c3ff7b63e01d',community:'b4b2c77bf856710792268cda8ea095d2d7d3825c8f4dca3484fcef28a1558899'};
 // Exact Git-blob LF digest, with only checkout CRLF accepted as equivalent.
 export function configDigest(bytes){
@@ -89,7 +89,7 @@ function realAdapter(binary,root){
   async current(s){return currentVersion(JSON.parse(command(s,['deployments','status','--json'])))},
   async upload(s){
    const f=join(tmp,s+'-upload.ndjson');
-   command(s,['versions','upload','--strict','--keep-vars','--message','P30 customer identifier manual redirect compatibility'],{outFile:f});
+   command(s,['versions','upload','--strict','--keep-vars','--message','P30 learner library diagnostic exclusion'],{outFile:f});
    const records=readFileSync(f,'utf8').trim().split(/\r?\n/).map(JSON.parse).filter(x=>x.type==='version-upload');
    if(records.length!==1||records[0].worker_name!==NAMES[s]||!validVersion(records[0].version_id))throw Error('unexpected upload receipt '+s);
    return records[0].version_id;

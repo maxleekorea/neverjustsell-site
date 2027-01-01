@@ -842,7 +842,9 @@ async function renderLearnerLibrary(request, env) {
     learnerCourseCard(course, playerCourse, progress)
   );
 
-  const paidCourses = getVisiblePaidCourses();
+  // System-check products are accessible only via their explicit diagnostic route.
+  // Never let a hidden/closed test product gate the customer library.
+  const paidCourses = getVisiblePaidCourses().filter(([, course]) => course.systemCheck !== true);
   const access = paidCourses.length > 0
     ? await getAccessiblePaidProductNos(request, env, paidCourses.map(([, course]) => course.productNo))
     : { productNos: new Set() };
