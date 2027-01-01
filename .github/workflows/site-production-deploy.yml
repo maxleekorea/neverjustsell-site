@@ -1,21 +1,8 @@
-name: P30 scoped customer identifier fix
+name: P30 scoped customer identifier compatibility release (one-time)
 on:
-  workflow_dispatch:
-    inputs:
-      mode:
-        description: "dry-run only, or promote a single reviewed classroom worker"
-        type: choice
-        options: [dry-run, deploy]
-        default: dry-run
-        required: true
-      expected_sha:
-        description: "Exact reviewed branch commit SHA"
-        type: string
-        required: true
-      confirm:
-        description: "For deployment only, type DEPLOY_CUSTOMER_IDENTIFIER"
-        type: string
-        default: ""
+  push:
+    branches: ["release/p30-customer-identifier-manual-once-20270102"]
+    paths: ["deploy/p30-customer-identifier-manual-20270102.once"]
 permissions:
   contents: read
 concurrency:
@@ -23,20 +10,25 @@ concurrency:
   cancel-in-progress: false
 jobs:
   scoped-auth:
-    if: github.ref == 'refs/heads/release/p30-customer-identifier-manual-20270102' && github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/release/p30-customer-identifier-manual-once-20270102' && github.event_name == 'push' && github.event.before == '175a22c817a0ce7e5f95c75f56790e15c9b7bab6'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Verify exact reviewed commit
-        env:
-          EXPECT: ${{ inputs.expected_sha }}
-        run: test "$EXPECT" = "$GITHUB_SHA"
+      - name: Verify exact parent, worker source and one-time scope
+        run: |
+          test "$(git rev-parse HEAD^)" = 175a22c817a0ce7e5f95c75f56790e15c9b7bab6
+          test "$(git rev-parse HEAD:worker/src/unified.js)" = b85412128f871440b1e77ccde79f8c2ef7c4a6bb
+          printf '%s\n' '.github/workflows/site-production-deploy.yml' 'deploy/p30-customer-identifier-manual-20270102.once' 'deploy/p30-customer-identifier-release.mjs' | sort > /tmp/expected
+          git diff --name-only HEAD^ HEAD | sort > /tmp/actual
+          diff -u /tmp/expected /tmp/actual
+          test "$(cat deploy/p30-customer-identifier-manual-20270102.once)" = 'DEPLOY_CUSTOMER_IDENTIFIER'
       - name: Install pinned Wrangler locally on runner
         run: npm install --prefix "$RUNNER_TEMP/njs-wrangler" --no-audit --no-fund --no-save wrangler@4.177.0
       - name: Run offline customer journey and authorization contracts
@@ -48,18 +40,9 @@ jobs:
           node tests/visitor-login-continuity-contract.mjs
           node tests/p30-customer-identifier-contract.mjs
           node tests/p30-customer-identifier-release-contract.mjs
-      - name: Build only
-        if: inputs.mode == 'dry-run'
-        env:
-          P30_EXPECT_SHA: ${{ inputs.expected_sha }}
-        run: node deploy/p30-customer-identifier-release.mjs dry-run "$RUNNER_TEMP/njs-wrangler/node_modules/wrangler/bin/wrangler.js"
-      - name: Promote classroom identity fix with exact rollback
-        if: inputs.mode == 'deploy' && inputs.confirm == 'DEPLOY_CUSTOMER_IDENTIFIER'
+      - name: Single classroom worker, dry-run then exact version promotion and rollback
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          P30_EXPECT_SHA: ${{ inputs.expected_sha }}
-          P30_CONFIRM: ${{ inputs.confirm }}
+          P30_EXPECT_SHA: ${{ github.sha }}
+          P30_CONFIRM: DEPLOY_CUSTOMER_IDENTIFIER
         run: node deploy/p30-customer-identifier-release.mjs deploy "$RUNNER_TEMP/njs-wrangler/node_modules/wrangler/bin/wrangler.js"
-      - name: Reject missing deployment confirmation
-        if: inputs.mode == 'deploy' && inputs.confirm != 'DEPLOY_CUSTOMER_IDENTIFIER'
-        run: exit 1

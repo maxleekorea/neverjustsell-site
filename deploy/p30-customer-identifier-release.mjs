@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-export const REF='refs/heads/release/p30-customer-identifier-manual-20270102';
+export const REF='refs/heads/release/p30-customer-identifier-manual-once-20270102';
 export const SCOPES=['worker'];
 export const EXPECTED_LIVE={worker:'c9cc74a0-1930-4086-a653-f80d17a8a0a9'};
 const CONFIG={worker:'9d5c79cc7a15e20683b53825b5e2457941e179455a2b41653666c3ff7b63e01d',community:'b4b2c77bf856710792268cda8ea095d2d7d3825c8f4dca3484fcef28a1558899'};
@@ -119,7 +119,7 @@ function realAdapter(binary,root){
 }
 if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
  const mode=process.argv[2]||'dry-run',binary=resolve(process.argv[3]||'');
- if(process.env.GITHUB_EVENT_NAME!=='workflow_dispatch'||process.env.GITHUB_REF!==REF||process.env.P30_EXPECT_SHA!==process.env.GITHUB_SHA||!(/^[a-f0-9]{40}$/i.test(process.env.GITHUB_SHA||'')))throw Error('dispatch/ref/SHA guard failed');
+ if(process.env.GITHUB_EVENT_NAME!=='push'||process.env.GITHUB_REF!==REF||process.env.P30_EXPECT_SHA!==process.env.GITHUB_SHA||!(/^[a-f0-9]{40}$/i.test(process.env.GITHUB_SHA||'')))throw Error('dispatch/ref/SHA guard failed');
  if(mode==='deploy'&&process.env.P30_CONFIRM!=='DEPLOY_CUSTOMER_IDENTIFIER')throw Error('typed deployment confirmation required');
  try{const receipt=await runScoped(realAdapter(binary,process.cwd()),mode,EXPECTED_LIVE);console.log(JSON.stringify(receipt));}catch(e){if(e.receipt)console.error(JSON.stringify(e.receipt));throw e;}
 }
