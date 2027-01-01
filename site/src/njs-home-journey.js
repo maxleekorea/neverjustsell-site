@@ -117,8 +117,8 @@ ${launchUi?renderLaunchHomeLinks({esc,course,communityOrigin})+"\n":""}    <sect
         </div>
         <div class="r37-community-links">
           <p>실제 커뮤니티에서 다루는 이야기</p>
-          <a href="${esc(communityOrigin)}/p/29/customer-experience-vs-price-competition"><span>브랜드·마케팅 토론</span><strong>고객 경험과 가격 경쟁 중 무엇을 먼저 봐야 할까?</strong><b aria-hidden="true">↗</b></a>
-          <a href="${esc(communityOrigin)}/p/27/product-information-in-ai-search-era"><span>브랜드·AI 검색</span><strong>AI 검색 시대에 상품 정보는 어떻게 달라져야 할까?</strong><b aria-hidden="true">↗</b></a>
+          <a href="${esc(communityOrigin)}/p/28/customer-experience-vs-price-competition"><span>브랜드·마케팅 토론</span><strong>고객 경험과 가격 경쟁 중 무엇을 먼저 봐야 할까?</strong><b aria-hidden="true">↗</b></a>
+          <a href="${esc(communityOrigin)}/p/26/product-information-in-ai-search-era"><span>브랜드·AI 검색</span><strong>AI 검색 시대에 상품 정보는 어떻게 달라져야 할까?</strong><b aria-hidden="true">↗</b></a>
           <a href="${esc(communityOrigin)}/c/reading-action"><span>읽고 실행한 기록</span><strong>읽은 내용을 내 사업에 적용한 기록 보기</strong><b aria-hidden="true">↗</b></a>
         </div>
       </div>
