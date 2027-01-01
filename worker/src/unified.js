@@ -93,7 +93,7 @@ async function getCustomerIdentifier(token) {
   const endpoint = `${CAFE24_CUSTOMER_DOMAIN}/api/v2/customers/identifier`;
   async function requestIdentifier(scheme) {
     const response = await fetch(endpoint, {
-      redirect: "error",
+      redirect: "manual",
       headers: {
         Authorization: `${scheme} ${accessToken}`,
         "Content-Type": "application/json"

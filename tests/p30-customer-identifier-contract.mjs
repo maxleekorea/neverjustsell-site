@@ -18,7 +18,7 @@ async function trial({name,first=200,firstMessage="",second=200,tokenType="Beare
      return Response.json({access_token:missingToken?undefined:"token-fixture",token_type:tokenType,user_id:"member-fixture",scopes:["mall.read_customer_identifier"],shop_no:1});
    }
    assert.equal(path,"/api/v2/customers/identifier");
-   assert.equal(init.redirect,"error");
+   assert.equal(init.redirect,"manual");
    const scheme=String(init.headers.Authorization).split(" ")[0];reqs.push(scheme);
    assert.equal(init.headers.Authorization,scheme+" token-fixture");
    const code=reqs.length===1?first:second;
@@ -44,4 +44,5 @@ await trial({name:"403 scope denial no retry",first:403,firstMessage:"invalid_to
 await trial({name:"non-Bearer issued type no retry",first:401,firstMessage:"invalid_token",tokenType:"Basic",expected:502});
 await trial({name:"identity absent no session",identifier:false,expected:502});
 await trial({name:"missing access token no identifier call",missingToken:true,expected:502,schemes:[]});
-console.log("PASS "+count+"/8 customer OAuth contract");
+await trial({name:"3xx redirect not followed or retried",first:302,firstMessage:"redirect",expected:502});
+console.log("PASS "+count+"/9 customer OAuth contract");
