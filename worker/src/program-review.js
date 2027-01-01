@@ -49,7 +49,9 @@ async function currentMember(request, env) {
 
 function loginRedirect(request) {
   const url = new URL(request.url);
-  return redirect(`${CLASSROOM_ORIGIN}/oauth/cafe24/customer/start?return_to=${encodeURIComponent(`${url.pathname}${url.search}`)}`);
+  const returnTo = new URL("/program-host/review", CLASSROOM_ORIGIN);
+  if (request.method === "GET" && url.pathname === "/program-host/review") returnTo.search = url.search;
+  return redirect(`${CLASSROOM_ORIGIN}/oauth/cafe24/customer/start?return_to=${encodeURIComponent(returnTo.toString())}`);
 }
 
 async function reviewCandidates(env, reviewerId, runFilter = "") {
@@ -87,9 +89,10 @@ async function reviewPage(env, reviewerId, url) {
   return html("제출 검토", `${message ? `<div class="notice ok">${esc(message)}</div>` : ""}<section class="card"><div class="eyebrow">HOST REVIEW</div><h1>제출 검토</h1><p class="muted">Host 검토가 필요한 활동만 모았습니다. 승인된 활동만 참가자의 완료율에 반영됩니다.</p></section>${rows.length ? rows.map(submissionCard).join("") : `<div class="empty">현재 검토할 제출물이 없습니다.</div>`}`);
 }
 
-async function reviewAction(request, env, reviewerId) {
+export async function reviewAction(request, env, reviewerId) {
   if (!sameOrigin(request)) return html("요청 오류", `<div class="notice">요청 출처를 확인할 수 없습니다.</div>`, 403);
-  const form = await request.formData();
+  const form = await request.formData().catch(()=>null);
+  if(!form)return html("입력 오류", `<div class="notice">검토 요청을 읽을 수 없습니다.</div>`,400);
   const missionId = clean(form.get("mission_id"), 180);
   const memberId = clean(form.get("member_id"), 160);
   const runId = clean(form.get("run_id"), 180);
@@ -98,19 +101,24 @@ async function reviewAction(request, env, reviewerId) {
   if (!missionId || !memberId || !runId || !["accepted","revision_requested","rejected"].includes(decision)) {
     return html("입력 오류", `<div class="notice">검토 요청이 올바르지 않습니다.</div>`, 400);
   }
-  if (decision === "revision_requested" && !note) {
-    return html("메모 필요", `<div class="notice">수정 요청에는 무엇을 보완할지 메모를 남겨 주세요.</div>`, 400);
+  if (["revision_requested","rejected"].includes(decision) && !note) {
+    return html("메모 필요", `<div class="notice">수정 요청이나 반려에는 무엇을 보완할지 메모를 남겨 주세요.</div>`, 400);
   }
 
-  const row = await env.COURSE_DB.prepare(`SELECT m.id,m.run_id,m.verification_mode,r.program_id
+  const run=await env.COURSE_DB.prepare("SELECT program_id FROM program_runs WHERE id=? LIMIT 1").bind(runId).first();
+  // Check scoped permission before probing whether a particular participant submitted.
+  if (!run || !(await canManageProgram(env, reviewerId, run.program_id, runId))) return html("권한 없음", `<div class="notice">이 제출물을 검토할 권한이 없습니다.</div>`, 403);
+  const row = await env.COURSE_DB.prepare(`SELECT m.id,m.run_id,m.verification_mode,r.program_id,s.status AS submission_status
     FROM program_run_missions m JOIN program_runs r ON r.id=m.run_id
     JOIN program_mission_submissions s ON s.mission_id=m.id AND s.member_id=?
     WHERE m.id=? AND m.run_id=? LIMIT 1`).bind(memberId, missionId, runId).first();
   if (!row || row.verification_mode !== "host_review") return html("대상 없음", `<div class="notice">검토할 제출물을 찾을 수 없습니다.</div>`, 404);
-  if (!(await canManageProgram(env, reviewerId, row.program_id, row.run_id))) return html("권한 없음", `<div class="notice">이 제출물을 검토할 권한이 없습니다.</div>`, 403);
+  if (row.program_id!==run.program_id) return html("권한 없음", `<div class="notice">이 제출물을 검토할 권한이 없습니다.</div>`, 403);
 
-  await env.COURSE_DB.prepare(`UPDATE program_mission_submissions SET status=?,reviewed_by=?,review_note=?,reviewed_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP
-    WHERE mission_id=? AND member_id=?`).bind(decision, reviewerId, note, missionId, memberId).run();
+  if (String(row.submission_status||"") !== "submitted") return html("이미 검토", `<div class="notice">이미 검토가 끝난 제출물입니다.</div>`, 409);
+  const write=await env.COURSE_DB.prepare(`UPDATE program_mission_submissions SET status=?,reviewed_by=?,review_note=?,reviewed_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP
+    WHERE mission_id=? AND member_id=? AND status='submitted'`).bind(decision, reviewerId, note, missionId, memberId).run();
+  if (Number(write?.meta?.changes) !== 1) return html("검토 충돌", `<div class="notice">검토 상태가 변경되었습니다. 다시 확인해 주세요.</div>`,409);
 
   if (decision === "accepted") {
     await recordValueEvent(env, {
@@ -146,13 +154,14 @@ export async function injectProgramReviewLink(response, request) {
 
 export default {
   async fetch(request, env) {
+    const reviewerId = await currentMember(request, env);
+    if (!reviewerId) return loginRedirect(request);
+
     if (!env.COURSE_DB) return html("제출 검토", `<div class="notice">프로그램 DB가 연결되지 않았습니다.</div>`, 503);
     try { await ensureProgramSchema(env); } catch (error) {
       console.error("program review schema failed", error);
       return html("제출 검토", `<div class="notice">프로그램 데이터를 준비하지 못했습니다.</div>`, 503);
     }
-    const reviewerId = await currentMember(request, env);
-    if (!reviewerId) return loginRedirect(request);
     const url = new URL(request.url);
     if (url.pathname === "/program-host/review" && request.method === "GET") return reviewPage(env, reviewerId, url);
     if (url.pathname === "/program-host/review/action" && request.method === "POST") return reviewAction(request, env, reviewerId);

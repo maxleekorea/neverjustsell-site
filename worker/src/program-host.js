@@ -64,7 +64,9 @@ async function currentMember(request, env) {
 }
 
 function loginRedirect(request) {
-  const returnTo = new URL(request.url);
+  const requestUrl = new URL(request.url);
+  const returnTo = new URL("/program-host", CLASSROOM_ORIGIN);
+  if (request.method === "GET" && requestUrl.pathname === "/program-host") returnTo.search = requestUrl.search;
   return redirect(
     `${CLASSROOM_ORIGIN}/oauth/cafe24/customer/start?return_to=${encodeURIComponent(returnTo.toString())}`
   );
@@ -283,6 +285,8 @@ function detailHtml(detail, hostAllowed, created) {
 
 export default {
   async fetch(request, env) {
+    const memberId = await currentMember(request, env);
+    if (!memberId) return loginRedirect(request);
     if (!env.COURSE_DB) return html(shell("Program Host", '<div class="notice error">프로그램 DB가 연결되지 않았습니다.</div>'), { status: 503 });
     try {
       await ensureProgramSchema(env);
@@ -290,8 +294,6 @@ export default {
       return html(shell("Program Host", '<div class="notice error">프로그램 데이터 구조를 준비하지 못했습니다. 운영자에게 알려 주세요.</div>'), { status: 503 });
     }
 
-    const memberId = await currentMember(request, env);
-    if (!memberId) return loginRedirect(request);
 
     const url = new URL(request.url);
     if (url.pathname === "/program-host/run-create" && request.method === "POST") {
