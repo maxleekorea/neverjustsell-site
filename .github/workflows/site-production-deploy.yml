@@ -21,51 +21,73 @@ jobs:
           node-version: 22
       - name: Install site Worker dependencies
         working-directory: site
-        run: npm install --no-audit --no-fund
+        run: npm install --no-save --no-audit --no-fund wrangler@4.177.0
       - name: Test site Worker
         working-directory: site
-        run: npm test
-      - name: Deploy site Worker
+        run: |
+          npm test
+          node v33-launch-candidate-test.mjs
+      - name: Snapshot previous site version
+        id: previous
         working-directory: site
-        run: npx wrangler deploy --config wrangler.production.jsonc
-      - name: Verify public home and knowledge
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          npx --no-install wrangler deployments list --config wrangler.production.jsonc --json > "$RUNNER_TEMP/njs-site-before.json"
+          VERSION=$(node -e 'const a=require(process.argv[1]);const d=a.at(-1);const v=d?.versions; if(!Array.isArray(v)||v.length!==1||Number(v[0].percentage)!==100||!/^[0-9a-f-]{36}$/i.test(v[0].version_id))process.exit(1);process.stdout.write(v[0].version_id)' "$RUNNER_TEMP/njs-site-before.json")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Deploy only public site Worker
+        id: deployed
+        working-directory: site
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          npx --no-install wrangler deploy --config wrangler.production.jsonc | tee "$RUNNER_TEMP/njs-site-deploy.log"
+          VERSION=$(grep -Eo 'Current Version ID: [0-9a-fA-F-]{36}' "$RUNNER_TEMP/njs-site-deploy.log" | tail -1 | cut -d' ' -f4)
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Verify public site customer navigation
+        id: smoke
         run: |
           node - <<'NODE'
-          const homeUrl = "https://www.neverjustsell.com/?check=" + Date.now();
-          let homeOk = false;
-          for (let i = 0; i < 12; i += 1) {
-            const r = await fetch(homeUrl + "&attempt=" + i, { headers: { "Cache-Control": "no-cache" } });
-            const body = await r.text();
-            const state = {
-              revision: body.includes('name="njs-home-revision" content="ae-20261001-04"'),
-              hero: body.includes("팔리는 순간만"),
-              knowledge_gateway: body.includes('href="/knowledge"'),
-              community_gateway: body.includes("community.neverjustsell.com"),
-              primary_cta: body.includes("지식 둘러보기"),
-              reader_proof: body.includes("9.4 / 10") && body.includes("9.9 / 10"),
-              canonical: body.includes('<link rel="canonical" href="https://www.neverjustsell.com/">'),
-              seo: body.includes('name="robots" content="index,follow,max-image-preview:large"') && body.includes('property="og:image"') && body.includes('name="twitter:image"'),
-              indexable: !body.includes('content="noindex,nofollow'),
-              v2_absent: !body.includes("브랜드와 마케팅을")
-            };
-            console.log(JSON.stringify({ url: homeUrl, attempt: i, status: r.status, bytes: body.length, state }));
-            if (r.ok && Object.values(state).every(Boolean)) { homeOk = true; break; }
-            await new Promise((resolve) => setTimeout(resolve, 3000));
+          const origin = "https://www.neverjustsell.com";
+          const marker = 'data-launch-ui="candidate"';
+          const rules = [
+            ["/", [marker, "고객이 선택하는 이유를 알면", 'href="/class#learning-path"', 'href="/knowledge"']],
+            ["/class", [marker, 'id="learning-path"', 'id="programs-guide"', 'https://classroom.neverjustsell.com/courses']],
+            ["/knowledge", [marker, 'id="r38-search"']],
+            ["/support", [marker, 'id="service-policy"', "정식 정책 확인 중", 'id="business-info"', 'https://neverjustsell.cafe24.com/myshop/order/list.html']],
+          ];
+          let ready = false;
+          for(let i=0;i<12;i++){
+            const results=await Promise.all(rules.map(async([route,checks])=>{
+              try {
+                const r=await fetch(origin+route+"?release_check="+Date.now(), {headers:{"Cache-Control":"no-cache"},redirect:"manual"});
+                const body=await r.text();
+                return {route,status:r.status,missing:checks.filter(x=>!body.includes(x)),indexable:!body.includes('content="noindex,nofollow')};
+              } catch {return {route,status:0,missing:checks,indexable:false};}
+            }));
+            console.log(JSON.stringify(results));
+            if(results.every(r=>r.status===200&&!r.missing.length&&r.indexable)){ready=true;break}
+            await new Promise(r=>setTimeout(r,3000));
           }
-          if (!homeOk) process.exit(1);
-
-          const knowledgeUrl = "https://www.neverjustsell.com/knowledge?check=" + Date.now();
-          let knowledgeOk = false;
-          for (let i = 0; i < 12; i += 1) {
-            const r = await fetch(knowledgeUrl + "&attempt=" + i, { headers: { "Cache-Control": "no-cache" } });
-            const body = await r.text();
-            const state = {
-              hub: body.includes("NJS KNOWLEDGE HUB"),
-              knowledge: body.includes("지식")
-            };
-            console.log(JSON.stringify({ url: knowledgeUrl, attempt: i, status: r.status, bytes: body.length, state }));
-            if (r.ok && Object.values(state).every(Boolean)) { knowledgeOk = true; break; }
-            await new Promise((resolve) => setTimeout(resolve, 3000));
-          }
-          if (!knowledgeOk) process.exit(1);
+          if(!ready)process.exit(1);
           NODE
+      - name: Roll back only this site deployment on smoke failure
+        if: ${{ failure() && steps.deployed.outcome == 'success' && steps.smoke.outcome == 'failure' }}
+        working-directory: site
+        env:
+          PREVIOUS_VERSION: ${{ steps.previous.outputs.version }}
+          DEPLOYED_VERSION: ${{ steps.deployed.outputs.version }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          test -n "$PREVIOUS_VERSION"
+          test -n "$DEPLOYED_VERSION"
+          test "$PREVIOUS_VERSION" != "$DEPLOYED_VERSION"
+          npx --no-install wrangler deployments list --config wrangler.production.jsonc --json > "$RUNNER_TEMP/njs-site-current.json"
+          CURRENT=$(node -e 'const a=require(process.argv[1]);const v=a.at(-1)?.versions;if(!Array.isArray(v)||v.length!==1||Number(v[0].percentage)!==100||!/^[0-9a-f-]{36}$/i.test(v[0].version_id))process.exit(1);process.stdout.write(v[0].version_id)' "$RUNNER_TEMP/njs-site-current.json")
+          if [ "$CURRENT" != "$DEPLOYED_VERSION" ]; then echo "Current site version differs; do not overwrite a different deployment"; exit 1; fi
+          npx --no-install wrangler rollback "$PREVIOUS_VERSION" --config wrangler.production.jsonc --yes --message "Site-only customer navigation smoke failed"

@@ -33,6 +33,7 @@
     "AUTH_ORIGIN": "https://classroom.neverjustsell.com",
     "COMMUNITY_ORIGIN": "https://community.neverjustsell.com",
     "SHOP_ORIGIN": "https://neverjustsell.cafe24.com",
-    "SITE_RELEASE": "v33"
+    "SITE_RELEASE": "v33",
+    "NJS_LAUNCH_UI": "approved-ui"
   }
 }
