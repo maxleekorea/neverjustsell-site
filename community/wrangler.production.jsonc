@@ -31,6 +31,7 @@
   ],
   "vars": {
     "SITE_ORIGIN": "https://community.neverjustsell.com",
-    "AUTH_BRIDGE_ORIGIN": "https://classroom.neverjustsell.com"
+    "AUTH_BRIDGE_ORIGIN": "https://classroom.neverjustsell.com",
+    "NJS_CUSTOMER_NAV_UI": "enabled"
   }
 }

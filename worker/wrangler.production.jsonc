@@ -18,7 +18,8 @@
   "vars": {
     "SITE_ORIGIN": "https://www.neverjustsell.com",
     "CAFE24_REDIRECT_URI": "https://classroom.neverjustsell.com/oauth/cafe24/callback",
-    "COMMUNITY_ALLOWED_ORIGINS": "https://community.neverjustsell.com"
+    "COMMUNITY_ALLOWED_ORIGINS": "https://community.neverjustsell.com",
+    "NJS_CUSTOMER_NAV_UI": "enabled"
   },
   "d1_databases": [
     {

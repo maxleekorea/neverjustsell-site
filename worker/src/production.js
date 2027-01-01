@@ -14,7 +14,7 @@ import {
   handleLessonDiscussionPost,
   injectLessonDiscussionExperience
 } from "./lesson-discussions.js";
-import { classroomMobileUxScript, injectClassroomMobileUx } from "./classroom-mobile-ux.js";
+import { classroomMobileUxScript, injectClassroomMobileUx, customerNavEnabled } from "./classroom-mobile-ux.js";
 import { ensureKnowledgeSaveSchema, handleKnowledgeSaves } from "./knowledge-saves.js";
 import { ensureKnowledgeOpsSchema, handleKnowledgePublic } from "./knowledge-ops.js";
 import { runPendingSystemOperations, getPaymentE2EProductStatus, getPaymentE2EFlowStatus, getPaymentE2EClaimStatus, getCafe24CatalogStatus, getAllCurrentProductsShippingStatus, getDigitalProductPropertyVisibilityStatus, getDigitalProductDetailUxStatus, getCustomerClaimSettingsStatus } from "./system-operations.js";
@@ -148,7 +148,7 @@ export default {
         console.error("lesson discussion UI injection failed", error);
       }
       try {
-        return await injectClassroomMobileUx(response);
+        return await injectClassroomMobileUx(response, customerNavEnabled(request,env));
       } catch (error) {
         console.error("classroom mobile UX injection failed", error);
         return response;

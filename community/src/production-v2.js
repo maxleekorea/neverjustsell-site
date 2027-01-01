@@ -7,6 +7,7 @@ import { guardRestrictedPostRequest, filterRestrictedPostsFromPublicLists } from
 import { handleCommunityOpsRequest } from "./community-ops.js";
 import { injectPublicOperations } from "./public-ops-ui.js";
 import { handleSafeModeration } from "./safe-moderation.js";
+import { injectCustomerJourneyNav } from "./customer-journey-nav.js";
 
 function textError(message, status = 500) {
   return new Response(message, {
@@ -48,7 +49,7 @@ export default {
       const safeModeration = await handleSafeModeration(request, env);
       if (safeModeration) return safeModeration;
       const opsResponse = await handleCommunityOpsRequest(request, env);
-      if (opsResponse) return opsResponse;
+      if (opsResponse) return injectCustomerJourneyNav(opsResponse, request, env);
     } catch (error) {
       console.error("community operations route failed", error);
       return textError("커뮤니티 작업을 처리하는 중 오류가 발생했습니다.");
@@ -57,7 +58,7 @@ export default {
     if (url.pathname === "/course-questions" || url.pathname.startsWith("/course-questions/")) {
       try {
         const response = await handleCourseDiscussionRequest(request, env);
-        if (response) return response;
+        if (response) return injectCustomerJourneyNav(response, request, env);
       } catch (error) {
         console.error("shared course discussion route failed", error);
         return textError("강의 질문을 불러오는 중 오류가 발생했습니다.");
@@ -72,7 +73,7 @@ export default {
           return textError("모임 이용 권한을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.", 503);
         }
         const spaceResponse = await handleSpaceRequest(request, env);
-        if (spaceResponse) return spaceResponse;
+        if (spaceResponse) return injectCustomerJourneyNav(spaceResponse, request, env);
       } catch (error) {
         console.error("community space route failed", error);
         return textError("모임을 불러오는 중 오류가 발생했습니다.");
@@ -95,6 +96,6 @@ export default {
       console.error("public community surface guard failed closed", error);
       return textError("공개 커뮤니티 화면을 안전하게 구성하지 못했습니다.", 503);
     }
-    return addMemberSpaceNavigation(response, request);
+    return injectCustomerJourneyNav(await addMemberSpaceNavigation(response, request), request, env);
   }
 };
