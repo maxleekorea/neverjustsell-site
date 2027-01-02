@@ -65,7 +65,61 @@ function currentVideo(items) {
   return x && daysSince(x.published)<=30 ? x : null;
 }
 
+function launchNav(communityOrigin, authOrigin, routeKey) {
+  const current=(key)=>routeKey===key ? ' aria-current="page"' : '';
+  const internal=(path,label,key=path)=>`<a href="/v33${path}"${current(key)}>${label}</a>`;
+  const external=(origin,path,label)=>`<a href="${esc(origin)}${path}">${label}</a>`;
+  const group=(label)=>`<span class="r37-mobile-group">${label}</span>`;
+  return `<header class="r33-header"><div class="r33-shell r33-header-inner">
+    <a class="r33-brand" href="/v33" aria-label="NEVER JUST SELL 홈"><img src="/njs-brand-mark.svg" alt="" width="29" height="29">NEVER JUST SELL</a>
+    <nav class="r33-nav" aria-label="주 메뉴">
+      ${internal("/content","콘텐츠")}
+      ${internal("/knowledge","마케팅 사전")}
+      ${internal("/class","강의")}
+      ${external(communityOrigin,"/","커뮤니티")}
+      ${internal("/about","맥작가")}
+      <details class="r33-more"><summary>더보기</summary><div>
+        ${group("강의·내 학습")}
+        ${external(authOrigin,"/courses","강의 찾기")}
+        ${internal("/class#programs-guide","프로그램 안내 · 준비 중")}
+        ${external(authOrigin,"/library","내 강의 · 회원")}
+        ${group("책·이용 안내")}
+        ${internal("/book","책")}
+        ${internal("/lecture","강연·컨설팅")}
+        ${internal("/store","스토어 · 이용 안내")}
+        ${internal("/support","고객지원")}
+      </div></details>
+    </nav>
+    <div class="r33-head-actions">
+      <a class="r33-search" href="/v33/knowledge" aria-label="마케팅 사전 검색">검색</a>
+      <a class="r33-myspace" href="${esc(authOrigin)}/my-space">내 공간</a>
+      <details class="r33-mobile-menu"><summary aria-label="전체 메뉴 열기">메뉴</summary><div>
+        ${group("내 학습")}
+        ${external(authOrigin,"/my-space","내 공간 · 이어보기")}
+        ${external(authOrigin,"/library","내 강의 · 회원")}
+        ${group("읽고 보기")}
+        ${internal("/content","콘텐츠")}
+        ${internal("/knowledge","마케팅 사전·검색")}
+        ${group("배우기")}
+        ${internal("/class","강의 안내")}
+        ${external(authOrigin,"/courses","강의 찾기")}
+        ${internal("/class#learning-path","내 사업 학습 경로")}
+        ${internal("/class#programs-guide","프로그램 안내 · 준비 중")}
+        ${group("함께하기")}
+        ${external(communityOrigin,"/","커뮤니티")}
+        ${group("맥작가와 이용 안내")}
+        ${internal("/about","맥작가")}
+        ${internal("/book","책")}
+        ${internal("/lecture","강연·컨설팅")}
+        ${internal("/store","스토어 · 이용 안내")}
+        ${internal("/support","고객지원")}
+      </div></details>
+    </div>
+  </div></header>`;
+}
+
 function nav(communityOrigin, authOrigin, routeKey="/", launchUi=false) {
+  if (launchUi) return launchNav(communityOrigin, authOrigin, routeKey);
   const current=(key)=>routeKey===key ? ' aria-current="page"' : '';
   return `<header class="r33-header"><div class="r33-shell r33-header-inner">
     <a class="r33-brand" href="/v33" aria-label="NEVER JUST SELL 홈"><img src="/njs-brand-mark.svg" alt="" width="29" height="29">NEVER JUST SELL</a>
@@ -103,7 +157,27 @@ function nav(communityOrigin, authOrigin, routeKey="/", launchUi=false) {
     </div>
   </div></header>`;
 }
+function launchFooter(communityOrigin, authOrigin) {
+  return `<footer class="r33-footer"><div class="r33-shell r33-footer-grid">
+    <div><b>NEVER JUST SELL</b><p>맥작가의 글과 영상에서 시작해 강의로 배우고, 커뮤니티에서 질문과 경험을 이어갑니다.</p></div>
+    <nav class="r33-footer-tasks" aria-label="바로가기 및 이용 안내">
+      <div class="r33-footer-group"><strong>읽고 배우기</strong>
+        <a href="/v33/content">콘텐츠</a><a href="/v33/knowledge">마케팅 사전</a>
+        <a href="/v33/class">강의 안내</a><a href="${esc(authOrigin)}/courses">강의 찾기</a><a href="/v33/class#programs-guide">프로그램 안내 · 준비 중</a>
+      </div>
+      <div class="r33-footer-group"><strong>맥작가와 함께</strong>
+        <a href="${esc(communityOrigin)}/">커뮤니티</a><a href="/v33/about">맥작가</a>
+        <a href="/v33/book">책</a><a href="/v33/lecture">강연·컨설팅</a>
+      </div>
+      <div class="r33-footer-group"><strong>이용 안내</strong>
+        <a href="/v33/store">스토어 · 이용 안내</a><a href="/v33/support">고객지원</a><a href="/v33/support#service-policy">이용정책 안내</a>
+      </div>
+    </nav>
+  </div><div class="r33-shell r39-business" id="business-info">${renderNjsBusinessIdentity()}</div></footer>`;
+}
+
 function footer(communityOrigin, authOrigin, launchUi=false) {
+  if (launchUi) return launchFooter(communityOrigin, authOrigin);
   return `<footer class="r33-footer"><div class="r33-shell r33-footer-grid">
     <div><b>NEVER JUST SELL</b><p>맥작가의 글과 영상에서 시작해 강의로 배우고, 커뮤니티에서 질문과 경험을 이어갑니다.</p></div>
     <nav aria-label="바로가기 및 이용 안내">
