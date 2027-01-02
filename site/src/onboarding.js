@@ -13,13 +13,16 @@ function esc(value) {
 
 export function safeSiteReturnTo(value, fallback = `${SITE_ORIGIN}/`) {
   const raw = String(value || "").trim();
-  if (!raw) return fallback;
-  if (raw.startsWith("/") && !raw.startsWith("//")) {
-    return new URL(raw, SITE_ORIGIN).toString();
-  }
+  if (!raw || /[\\\u0000-\u001f\u007f]/.test(raw) || raw.startsWith("//")) return fallback;
   try {
-    const target = new URL(raw);
-    return target.origin === SITE_ORIGIN ? target.toString() : fallback;
+    const target = raw.startsWith("/") ? new URL(raw, SITE_ORIGIN) : new URL(raw);
+    if (target.origin !== SITE_ORIGIN || target.username || target.password) return fallback;
+    // The classroom OAuth return allowlist is the controlling contract.
+    // Do not send visitors to valid site pages that authentication rejects.
+    const path = target.pathname;
+    const allowed = path === "/" || path === "/start" || path === "/start/" ||
+      path === "/knowledge" || path.startsWith("/knowledge/");
+    return allowed ? target.toString() : fallback;
   } catch {
     return fallback;
   }
