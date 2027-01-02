@@ -1,7 +1,9 @@
-name: Public site production deploy
+name: P30 scoped public site member continuity (one-time)
 
 on:
-  workflow_dispatch:
+  push:
+    branches: ["release/p30-site-member-continuity-20270102"]
+    paths: [".github/workflows/site-production-deploy.yml"]
 
 concurrency:
   group: neverjustsell-public-site-production
@@ -9,17 +11,27 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/release/p30-public-site-20270101-1948'
+    if: github.ref == 'refs/heads/release/p30-site-member-continuity-20270102' && github.event_name == 'push' && github.event.before == 'bdcecde0673fa60954846ad8f18546e626335031'
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - name: Verify exact candidate lineage and release-only diff
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = bdcecde0673fa60954846ad8f18546e626335031
+          test "$(git rev-parse HEAD^^)" = ba021d2485ba17512ae96ed59d61630de1842daa
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/site-production-deploy.yml'
+          printf '%s\n' 'site/src/knowledge-member.js' 'site/src/knowledge-runtime.js' 'site/src/njs-home-journey.js' 'site/v33-test.mjs' 'tests/p30-knowledge-member-journey-contract.mjs' 'tests/p30-knowledge-save-api-isolation.mjs' 'tests/p30-site-integrated-member-runtime.mjs' | sort > /tmp/njs-scope-expected
+          git diff --name-only HEAD^^ HEAD^ | sort > /tmp/njs-scope-actual
+          diff -u /tmp/njs-scope-expected /tmp/njs-scope-actual
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - name: Install site Worker dependencies
         working-directory: site
         run: npm install --no-save --no-audit --no-fund wrangler@4.177.0
@@ -28,20 +40,27 @@ jobs:
         run: |
           npm test
           node v33-launch-candidate-test.mjs
+      - name: Test actual isolated knowledge handler and member continuity
+        run: |
+          node tests/p30-knowledge-save-api-isolation.mjs
+          node tests/p30-site-integrated-member-runtime.mjs
       - name: Snapshot previous site version
         id: previous
         working-directory: site
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           WRANGLER_SEND_METRICS: "false"
         run: |
           set -euo pipefail
           npx --no-install wrangler deployments status --config wrangler.production.jsonc --json > "$RUNNER_TEMP/njs-site-before.json"
           VERSION=$(node -e 'const d=require(process.argv[1]);const v=d?.versions; if(!Array.isArray(v)||v.length!==1||Number(v[0].percentage)!==100||!/^[0-9a-f-]{36}$/i.test(v[0].version_id))process.exit(1);process.stdout.write(v[0].version_id)' "$RUNNER_TEMP/njs-site-before.json")
+          test "$VERSION" = 34f7eafc-47fc-44e6-b0b1-c5a7b96c83ce
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Deploy only public site Worker
         id: deployed
         working-directory: site
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           WRANGLER_SEND_METRICS: "false"
         run: |
           set -euo pipefail
@@ -56,9 +75,10 @@ jobs:
           const origin = "https://www.neverjustsell.com";
           const marker = 'data-launch-ui="candidate"';
           const rules = [
-            ["/", [marker, "고객이 선택하는 이유를 알면", 'href="/class#learning-path"', 'href="/knowledge"']],
+            ["/", [marker, "고객이 선택하는 이유를 알면", 'href="/class#learning-path"', 'href="/knowledge"', '/p/28/customer-experience-vs-price-competition', '/p/26/product-information-in-ai-search-era']],
             ["/class", [marker, 'id="learning-path"', 'id="programs-guide"', 'https://classroom.neverjustsell.com/courses']],
-            ["/knowledge", [marker, 'id="r38-search"']],
+            ["/knowledge", [marker, 'id="r38-search"', 'href="/knowledge/saved"']],
+            ["/knowledge/saved", ['.saved-card[hidden],.status[hidden]{display:none!important}', 'id="saved-empty-action"']],
             ["/support", [marker, 'id="service-policy"', "정식 정책 확인 중", 'id="business-info"', 'https://neverjustsell.cafe24.com/myshop/order/list.html']],
           ];
           let ready = false;
@@ -67,11 +87,14 @@ jobs:
               try {
                 const r=await fetch(origin+route+"?release_check="+Date.now(), {headers:{"Cache-Control":"no-cache"},redirect:"manual"});
                 const body=await r.text();
-                return {route,status:r.status,missing:checks.filter(x=>!body.includes(x)),indexable:!body.includes('content="noindex,nofollow')};
+                const noindex=body.includes('content="noindex,nofollow');
+                const policyOk=route==='/knowledge/saved' ? noindex&&r.headers.get('Cache-Control')?.includes('no-store') : !noindex;
+                const linksOk=route!=='/'||(!body.includes('/p/29/customer-experience-vs-price-competition')&&!body.includes('/p/27/product-information-in-ai-search-era'));
+                return {route,status:r.status,missing:checks.filter(x=>!body.includes(x)),policyOk,linksOk};
               } catch {return {route,status:0,missing:checks,indexable:false};}
             }));
             console.log(JSON.stringify(results));
-            if(results.every(r=>r.status===200&&!r.missing.length&&r.indexable)){ready=true;break}
+            if(results.every(r=>r.status===200&&!r.missing.length&&r.policyOk&&r.linksOk)){ready=true;break}
             await new Promise(r=>setTimeout(r,3000));
           }
           if(!ready)process.exit(1);
@@ -82,6 +105,7 @@ jobs:
         env:
           PREVIOUS_VERSION: ${{ steps.previous.outputs.version }}
           DEPLOYED_VERSION: ${{ steps.deployed.outputs.version }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           WRANGLER_SEND_METRICS: "false"
         run: |
           set -euo pipefail
